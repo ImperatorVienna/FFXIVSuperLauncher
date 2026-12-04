@@ -1,0 +1,2 @@
+FFXIV Super Launcher 2.2.1 — Windows x64 and Linux x86_64
+Official binaries are GitHub Release assets. This directory preserves source, signed update metadata and six-language release notes.

@@ -1,0 +1,11 @@
+{
+  "version": "2.2.1",
+  "linuxTestsPassed": 602,
+  "windowsTargetTestsPassed": 113,
+  "nodeTestsPassed": 94,
+  "nodeTestsSkipped": 2,
+  "electron": "six-language Linux and Windows capability regression passed on Linux",
+  "userAcceptance": "User approved both platforms for publication on 2026-12-04",
+  "packaging": "Compared every file against accepted packages; only README files and Windows package inventory changed. Both update signatures verified.",
+  "sourceCommit": "c890303d80b6db6af747a3fd6de156f4848a06b4"
+}
