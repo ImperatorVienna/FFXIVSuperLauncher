@@ -10,6 +10,8 @@ public class LocalizationReviewTests
     [InlineData("zh-TW")]
     [InlineData("en")]
     [InlineData("ja")]
+    [InlineData("de")]
+    [InlineData("fr")]
     public void EveryReviewedResourceIsReachableByItsOriginalKey(string language)
     {
         try

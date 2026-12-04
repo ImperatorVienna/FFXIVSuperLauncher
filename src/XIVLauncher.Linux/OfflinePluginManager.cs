@@ -58,6 +58,40 @@ public static class OfflinePluginManager
         return new(plugins, problems, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(fingerprint.ToString()))));
     }
 
+    public static void Delete(string root, string region, OfflinePluginList displayed, string name, Action? ensureIdle = null)
+    {
+        var guard = ensureIdle ?? GameProcessGuard.EnsureGamesStopped;
+        guard();
+        var folder = RegionPath(root, region);
+        var lockPath = Path.Combine(root, ".plugin-sync.lock");
+        SafePath(Path.GetFullPath(root), lockPath);
+        using var gate = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        var current = Read(root, region);
+        var plugin = current.Plugins.SingleOrDefault(p => p.InternalName == name);
+        if (plugin == null || displayed.Snapshot != current.Snapshot || !displayed.Plugins.Contains(plugin))
+            throw new IOException("Plugin list changed. Refresh before deleting a plugin.");
+        var installed = Path.Combine(folder, "installedPlugins");
+        var target = Path.GetDirectoryName(Path.GetDirectoryName(plugin.ManifestPath))!;
+        ContainedPath.Ensure(installed, target, allowRoot: false);
+        // Validate every descendant before deleting anything. Never follow links/junctions
+        // into pluginConfigs or outside installedPlugins, including older versions.
+        void ValidateTree(string directory)
+        {
+            SafePath(installed, directory);
+            foreach (var entry in Directory.EnumerateFileSystemEntries(directory))
+            {
+                SafePath(installed, entry);
+                var attributes = File.GetAttributes(entry);
+                if ((attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("Plugin directory contains a link.");
+                if ((attributes & FileAttributes.Directory) != 0) ValidateTree(entry);
+            }
+        }
+        ValidateTree(target);
+        guard();
+        Directory.Delete(target, recursive: true);
+        // Keep pluginConfigs and Dalamud profile entries intact for a future reinstall.
+    }
+
     public static string ApplySelection(string root, string region, OfflinePluginList displayed, IReadOnlyDictionary<string, bool> selection)
     {
         // Apply the explicit checklist against freshly read configuration, not a cached difference.

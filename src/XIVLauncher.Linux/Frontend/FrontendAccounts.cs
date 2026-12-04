@@ -4,7 +4,7 @@ namespace XIVLauncher.Linux.Frontend;
 
 internal sealed record AccountIdentity(string Region, string Name);
 internal sealed record AccountChange(string Region, string Name, bool Existing, string Password = "", string Secret = "", bool Delete = false, string? Revision = null);
-internal sealed record AccountSummary(string Name, bool HasPassword, bool HasOtp, bool SteamAccount, bool FreeTrial, string AreaName);
+internal sealed record AccountSummary(string Name, bool HasPassword, bool HasOtp, bool SteamAccount, bool FreeTrial);
 
 // One editor and one store for all regions; only an explicit editor read returns saved secrets.
 internal sealed class FrontendAccounts(string root)
@@ -24,7 +24,7 @@ internal sealed class FrontendAccounts(string root)
         {
             var saved = profile.Accounts[name];
             accounts.Add(new(name, !string.IsNullOrEmpty(await RegionCredentials.ReadAsync(root,region,name,"password",token)),
-                !string.IsNullOrWhiteSpace(await RegionCredentials.ReadAsync(root,region,name,"otp",token)), saved.SteamAccount, saved.FreeTrial, saved.AreaName));
+                !string.IsNullOrWhiteSpace(await RegionCredentials.ReadAsync(root,region,name,"otp",token)), saved.SteamAccount, saved.FreeTrial));
         }
         return new { region, selectedAccount = profile.Account, enableDalamud = profile.EnableDalamud, accounts };
     }

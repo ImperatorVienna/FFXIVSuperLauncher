@@ -11,7 +11,7 @@ import tarfile
 import xml.etree.ElementTree as ET
 
 SOURCE_ROOTS = {'src', 'scripts', 'packaging', 'tools', 'compliance', '.github', 'frontend', 'prototypes'}
-ROOT_FILES = {'LICENSE', 'README.md', 'README.zh-CN.md', 'README.zh-TW.md', 'README.ja.md', 'LINUX.en.md', 'LINUX.zh-CN.md', 'LINUX.zh-TW.md', 'ARCHITECTURE.md', '.gitignore', 'NuGet.Config', 'global.json', 'SOURCES.txt', 'THIRD-PARTY-NOTICES.txt', 'RELEASE-COMPLIANCE.txt'}
+ROOT_FILES = {'LICENSE', 'README.md','README.de.md','README.fr.md', 'README.zh-CN.md', 'README.zh-TW.md', 'README.ja.md', 'LINUX.en.md', 'LINUX.zh-CN.md', 'LINUX.zh-TW.md', 'ARCHITECTURE.md', '.gitignore', 'NuGet.Config', 'global.json', 'SOURCES.txt', 'THIRD-PARTY-NOTICES.txt', 'RELEASE-COMPLIANCE.txt'}
 EXCLUDED = {'bin', 'obj', '__pycache__', '.git', 'node_modules', 'artifacts', 'outputs', 'research', 'experiments', '.venv'}
 
 
@@ -19,6 +19,8 @@ def include_source(relative):
     path = pathlib.PurePosixPath(relative)
     if not relative or path.is_absolute() or '..' in path.parts or any(part in EXCLUDED for part in path.parts):
         return False
+    if path.parts[:2] == ("docs", "releases"):
+        return len(path.parts) == 3 and path.suffix == ".md"
     if len(path.parts) == 1:
         return path.name in ROOT_FILES or (path.name.startswith('RELEASE-') and path.suffix == '.md')
     return path.parts[0] in SOURCE_ROOTS and path.suffix not in {'.pyc', '.xlsx', '.log', '.tspack', '.dmp'}

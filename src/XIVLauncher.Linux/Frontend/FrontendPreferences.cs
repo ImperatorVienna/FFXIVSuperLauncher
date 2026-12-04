@@ -24,7 +24,7 @@ internal sealed class FrontendPreferences(string root, Action? ensureGameIdle = 
                 {
                 available,
                 id=region.Id,gamePath=profile?.GamePath??"",clientVersion=profile?.ClientVersion??"",
-                enableDalamud=profile?.EnableDalamud??false,dalamudVersion=profile?.DalamudVersion??"",areaName=profile?.AreaName??"",
+                enableDalamud=profile?.EnableDalamud??false,dalamudVersion=profile?.DalamudVersion??"",
                 cdKeyVersion=region.Id=="ffxiv"?profile?.CdKeyVersion:null,
                 euShopLanguage=region.Id=="ffxiv"?profile?.EuShopLanguage:null,
                 clientLanguage=region.Id=="ffxiv"?(int?)profile?.ClientLanguage:null

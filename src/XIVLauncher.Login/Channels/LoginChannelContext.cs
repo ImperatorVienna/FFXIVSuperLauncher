@@ -7,7 +7,6 @@ using XIVLauncher.Common.Util;
 using XIVLauncher.Login.Client;
 using XIVLauncher.Login.Exceptions;
 using XIVLauncher.Login.Models;
-using XIVLauncher.Login.Workflow;
 
 namespace XIVLauncher.Login.Channels;
 
@@ -171,24 +170,6 @@ public sealed class LoginChannelContext
     {
         _ = await GetPromotionInfoAsync(tgt, appId: SdoInfos.APP_ID).ConfigureAwait(false);
         return await SsoLoginAsync(tgt, guid).ConfigureAwait(false);
-    }
-
-    public async Task<string> GetDCTravelSessionIDAsync(string tgt, string guid)
-    {
-        _ = await GetPromotionInfoAsync(tgt, Links.DC_TRAVEL_PAGE_URL).ConfigureAwait(false);
-        return await SsoLoginAsync(tgt, guid).ConfigureAwait(false);
-    }
-
-    public void BindLoginSessionRefresh(ILoginSessionRefreshSink? loginSessionRefreshSink, string tgt, string guid)
-    {
-        loginSessionRefreshSink?.Bind
-        (
-            new LoginSessionRefreshContext
-            {
-                RefreshDcTravelSessionIdAsync = () => GetDCTravelSessionIDAsync(tgt, guid),
-                RefreshGameSessionIdAsync     = () => GetSessionIdAsync(tgt, guid)
-            }
-        );
     }
 
     private static LoginResponse DeserializeLoginResponse(string endPoint, string reply)

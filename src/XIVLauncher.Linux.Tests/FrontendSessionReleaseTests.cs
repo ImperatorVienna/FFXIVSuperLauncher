@@ -14,6 +14,14 @@ public sealed class FrontendSessionReleaseTests
     [InlineData("completed",true)]
     public void NoSessionNeverReleases(string state,bool launched) =>
         Assert.False(FrontendSessionRelease.CanRelease(new("id","ffxiv",state,null,"",null,launched),null));
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, true)]
+    [InlineData(false, false, false)]
+    [InlineData(false, true, true)]
+    public void BackendOnlyRemainsForRuntimeOrSteam(bool linux, bool steam, bool expected)
+        => Assert.Equal(expected, FrontendSessionRelease.KeepBackend(linux, steam));
+
     [Fact] public void MatchRequiresExactPrefixNotSubstringOrOtherVariable()
     {
         Assert.True(FrontendSessionRelease.MatchesPrefix("OTHER=x\0WINEPREFIX=/data/pfx/\0", "/data/pfx"));

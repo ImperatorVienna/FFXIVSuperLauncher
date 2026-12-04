@@ -42,7 +42,7 @@ def main():
     bundle = folder / 'runtime'; bundle.mkdir()
     extract_verified_electron(a.electron_zip, bundle)
     dotnet = os.environ.get('DOTNET', 'dotnet')
-    # Exercise the Windows transport and shared travel/authentication contract on
+    # Exercise Windows platform behavior and shared authentication contracts on
     # the native build host before producing a distributable payload.
     subprocess.run([dotnet, 'test', str(repo/'src/XIVLauncher.Windows.Tests/XIVLauncher.Windows.Tests.csproj'),
         '-c', 'Release', '-m:1', '-p:NuGetAudit=false'], check=True)
@@ -93,8 +93,9 @@ def main():
     (bundle/'frontend-package.json').write_text(json.dumps({'version':a.version,'frontend':'electron','protocol':5}),encoding='utf-8')
     (bundle/'distribution.json').write_text(json.dumps({'Kind':'windows-folder','Channel':'preview' if '-' in a.version else 'stable','LocalTest':'-' in a.version,
         'PublicKey':(repo/'packaging/linux/appimage-public.pem').read_text()}),encoding='utf-8')
-    for name in ['README.md','README.zh-CN.md','README.zh-TW.md','README.ja.md','LICENSE']:
+    for name in ['README.md','README.de.md','README.fr.md','README.zh-CN.md','README.zh-TW.md','README.ja.md','LICENSE']:
         shutil.copy2(repo/name,bundle/name)
+    shutil.copytree(repo/'docs/releases',bundle/'docs/releases',ignore=shutil.ignore_patterns('*-preparation.*'))
     spec=importlib.util.spec_from_file_location('source_package',repo/'scripts/package-linux-source.py')
     source=importlib.util.module_from_spec(spec);spec.loader.exec_module(source)
     source.package_notices(repo,bundle,build/'obj/XIVLauncher.Windows/project.assets.json',deps_name='xivlauncher-backend.deps.json')

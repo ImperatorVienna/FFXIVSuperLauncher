@@ -7,7 +7,7 @@ internal sealed record PlatformCapabilities(bool CompatibilityTools)
     internal string[] Features => new[]
     {
         "preferences.language", "preferences.region", "preferences.paths", "accounts", "launch", "game-update",
-        "official-news", "official-browser", "plugins", "plugin-sync", "dalamud-update", "travel", "setup", "about", "launcher-update"
+        "official-news", "official-browser", "plugins", "plugin-sync", "dalamud-update", "setup", "about", "launcher-update"
     }.Concat(CompatibilityTools ? new[] { "compatibility" } : Array.Empty<string>()).ToArray();
     internal void RequireOperation(string method)
     {

@@ -12,7 +12,6 @@ public sealed class RegionSettings
     public string GamePath { get; set; } = "";
     public string Account { get; set; } = "";
     public Dictionary<string, SavedAccountSettings> Accounts { get; set; } = new();
-    public string AreaName { get; set; } = "";
     public bool RememberPassword { get; set; }
     public bool AutoOtp { get; set; }
     public bool SteamAccount { get; set; }
@@ -49,7 +48,6 @@ public sealed class LinuxSettings
     [JsonIgnore] public string RegionRoot => Path.Combine(Root, SelectedRegion);
     [JsonIgnore] public string GamePath { get => Current.GamePath; set => Current.GamePath = value; }
     [JsonIgnore] public string Account { get => Current.Account; set => Current.Account = value; }
-    [JsonIgnore] public string AreaName { get => Current.AreaName; set => Current.AreaName = value; }
     [JsonIgnore] public bool EnableDalamud { get => Current.EnableDalamud; set => Current.EnableDalamud = value; }
     public static string DataRoot => Platforms.PlatformServices.Storage.DataRoot;
 

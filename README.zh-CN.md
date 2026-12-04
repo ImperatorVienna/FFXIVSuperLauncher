@@ -7,6 +7,7 @@
 <p align="center">启动器的 UI 相较于官方启动器过于<strong>丑陋</strong>？</p>
 <p align="center">某插件更新炸游戏，每次都要<strong>禁用全部插件</strong>登录，然后才能去一个一个启用其他插件？</p>
 <p align="center">……</p>
+
 <p align="center"><strong>以上问题，下载 FFXIV Super Launcher，一次性为你解决！</strong></p>
 <p align="center"><a href="https://github.com/ImperatorVienna/FFXIVSuperLauncher/releases"><strong>下载 FFXIV Super Launcher →</strong></a></p>
 
@@ -14,15 +15,13 @@
   <img src="src/XIVLauncher.Linux/Resources/icon.png" width="128" height="128" alt="FFXIV Super Launcher 图标">
 </p>
 
-<p align="center">
-  <strong>简体中文</strong> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.md">English</a>
-</p>
+<p align="center"><a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ja.md">日本語</a> · <strong>简体中文</strong> · <a href="README.zh-TW.md">繁體中文</a></p>
 
 # FFXIV Super Launcher
 
-## 2.2.0 更新
+## 2.2.1 版本
 
-Windows x64 与 Linux x86_64 现已同步发行。2.2.0 新增 Windows 原生启动和桌面快捷方式，改善 Dalamud 更新恢复与中国版扫码登录，并对交互界面进行了优化。详见 [2.2.0 更新公告](docs/releases/2.2.0.zh-CN.md)。
+新增德语、法语界面，移除中国版跨大区功能、相关插件通信及大区选择入口。详见[更新公告](docs/releases/2.2.1.zh-CN.md)。Windows x64 与 Linux x86_64 同步发行。
 
 面向 **Windows 和 Linux** 的社区版 FINAL FANTASY XIV（FFXIV）启动器，支持**中国版、繁体中文版和国际版**客户端。Windows 原生启动游戏，Linux 调用已安装的 Proton。
 
@@ -42,9 +41,8 @@ Windows x64 与 Linux x86_64 现已同步发行。2.2.0 新增 Windows 原生启
 - **Dalamud 和插件**：可选启用 Dalamud；无需进入游戏即可管理插件启用状态，并检查 Dalamud 与插件更新。
 - **跨游戏版本同步**：通过“同步第三方仓库”“同步已安装插件”和“同步插件设置”分别同步所选类别；选择来源及目标游戏版本后执行。第三方仓库同步仅替换仓库列表及启用状态，始终保留目标主仓库、预置仓库开关和其他 Dalamud 设置；原数据保留备份。
 - **Steam 集成**：两平台均支持国际版（Steam 版）账户认证，认证时需运行 Steam。Linux 额外提供 Steam 兼容性工具注册、通过 Steam 启动时全屏及 Steam 虚拟键盘；Windows 不显示这些 Linux 专用设置。
-- **界面与公告**：Electron 图形界面支持简体中文、繁體中文、日本語、English，即时切换，无须重启；显示对应游戏版本的官方活动与公告，并提供游戏官网、服务器状态等官方页面入口。
+- **界面与公告**：Electron 图形界面支持English、Deutsch、Français、日本語、简体中文、繁體中文，即时切换，无须重启；显示对应游戏版本的官方活动与公告，并提供游戏官网、服务器状态等官方页面入口。
 - **第三方插件仓库**：在插件管理右侧添加、编辑、启用/停用、删除仓库或检查连接；国服插件更新同时识别启用的预置仓库。
-- **中国版超域传送**：支持提交传送、查询历史和返回原区，可在完成后启动游戏。适配 DCTravelerX（[Dalamud-DailyRoutines/DCTraveler](https://github.com/Dalamud-DailyRoutines/DCTraveler)）游戏内跨大区及授权恢复。
 - **存储清理**：在“关于”中清理下载缓存、日志和内置浏览器缓存；启动时自动回收可确认失效的会话记录。
 
 使用第三方启动器、Dalamud 和插件前，请阅读游戏相关服务条款并自行评估使用风险。Dalamud 默认关闭，项目不提供账号安全或插件可用性保证。
@@ -77,7 +75,7 @@ Windows x64 与 Linux x86_64 现已同步发行。2.2.0 新增 Windows 原生启
 
 ### Windows ZIP
 
-下载并完整解压 `FFXIVSuperLauncher-2.2.0-win-x64.zip`，将 `FFXIV Super Launcher` 文件夹放在可写位置，运行 `FFXIVSuperLauncher.exe`。不要在压缩包内直接运行，也不要只移动 EXE。运行包已内置 .NET 和 Electron。
+下载并完整解压 `FFXIVSuperLauncher-2.2.1-win-x64.zip`，将 `FFXIV Super Launcher` 文件夹放在可写位置，运行 `FFXIVSuperLauncher.exe`。不要在压缩包内直接运行，也不要只移动 EXE。运行包已内置 .NET 和 Electron。
 
 启动器会刷新固定启动脚本和带图标的桌面快捷方式。移动或重命名后，直接运行 EXE 一次即可刷新路径；不会注册开始菜单。Windows 新手引导跳过 Steam / Proton 路径发现。Steam 账户认证仍要求 Steam 正在运行，但认证本身不需要填写 Steam 安装路径。
 
@@ -93,7 +91,7 @@ Windows x64 与 Linux x86_64 现已同步发行。2.2.0 新增 Windows 原生启
 
 在“语言和版本”页面中：
 
-- **启动器界面语言**：选择后立即保存并切换所有页面，无须重启启动器。
+- **启动器界面语言**：菜单依次为 English、Deutsch、Français、日本語、简体中文、繁體中文，首次启动默认英语。选择后立即保存并切换所有页面，不改变游戏客户端语言或网页偏好。
 - **国际版客户端语言**：仅在选择国际版时显示，可选日本語、English、Français、Deutsch。选择后立即保存，下次启动游戏时生效；游戏运行时禁止修改，切换到其他游戏版本不会清除这一选择。
 - **账户 CDKey 版本**：按账户实际授权选择 JP、NA 或 EU，默认 NA。此设置用于选择对应的官网、商城、Mog Station 和活动公告来源，不会改变账户授权。
 - **官网及商城偏好语言**：仅 CDKey 版本选择 EU 时显示，可选 English(UK)、Français、Deutsch，并用于选择相应语言的官网、商城及公告。上述网页偏好更改后自动保存，独立于客户端语言。
@@ -155,13 +153,9 @@ Dalamud 更新连接超时时，可以选择使用现有可用版本继续启动
 
 跨游戏版本同步插件前，请确认目标游戏版本的 Dalamud API 与插件版本兼容。同步会覆盖所选目标的数据。目前不要把繁体中文版插件 DLL 与其他游戏版本的版本直接混用。
 
-## 中国版游戏内跨大区
+## 游戏启动后的进程
 
-本启动器为 **DCTravelerX**（[Dalamud-DailyRoutines/DCTraveler](https://github.com/Dalamud-DailyRoutines/DCTraveler)）提供 Windows 和 Linux 分平台启动器通信支持。启用中国版 Dalamud、安装兼容版本的 DCTravelerX，并通过本启动器登录游戏后，可在插件中使用游戏内跨大区功能。此适配不代表 ottercorp 的 DcTraveler 或其他插件已获兼容保证。
-
-游戏启动后前端界面可以关闭，后台会继续维护游戏会话、跨区授权及 Steam 状态。不要手动结束该后台进程。再次打开启动器可恢复前端界面。
-
-跨区登录授权过期时，后台先尝试使用已保存的快捷登录凭据恢复。仍需扫码时，打开启动器，或点击“超域传送”下方的“重新授权游戏内跨区”，使用**当前游戏账号**完成扫码，无须退出游戏。恢复成功后回到游戏重新点击跨区；启动器不会自动重提结果不明确的跨区订单。取消、失败或超时会结束本次扫码，后台扫码最长等待五分钟。
+已移除中国版超域传送及 DCTravelerX 插件通信，登录从官方列表中的陆行鸟入口读取服务器地址，不发送 AreaID，不再保存账号的大区选择，已有凭据中的旧字段会被忽略。游戏启动后 Electron 前端退出。Linux 保留后台监督进程以维持运行时挂载；通过 Steam 启动时也保留游戏运行状态跟踪。Windows 普通桌面启动在确认游戏运行后退出后端。
 
 ## 存储清理
 

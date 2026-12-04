@@ -6,7 +6,7 @@ window.frontendConnection = (() => {
   const {t,apply:translate}=window.previewI18n;
   const $=selector=>document.querySelector(selector);
   const languageIds=window.previewI18n.languages;
-  let snapshot=null, applying=false, failed=false, accountList=null, areas=[],areaLoading=false;
+  let snapshot=null, applying=false, failed=false, accountList=null;
   const pendingReports=[];
   let receive=()=>{}, report=message=>pendingReports.push(message), generation=0, operation=null, pollTimer=null, view=null, replying=false;
   let login={name:'',autoOtp:false,steamAccount:false,freeTrial:false,enableDalamud:false};
@@ -16,8 +16,6 @@ window.frontendConnection = (() => {
   let operationKind='game';
   const operationTraits=Object.freeze({
     game:{verification:true,accounts:true,home:true},
-    recovery:{verification:true,accounts:true,home:true},
-    travel:{verification:true,accounts:true},
     'launcher-update':{about:true},cleanup:{about:true},plugins:{},compatibility:{}
   });
   const traits=(kind=operationKind)=>operationTraits[kind]||{};
@@ -40,8 +38,6 @@ window.frontendConnection = (() => {
     operation:()=>operationKind==='plugins'&&active()?view:null,report:(message,options)=>report(message,options)}));
   const compatibility=feature('compatibility',()=>window.createCompatibilityPage?.({call,ready:()=>ready()&&!active(),start:request=>startManagedOperation('diagnoseCompatibility',request,'compatibility'),cancel:cancelOperation,
     operation:()=>operationKind==='compatibility'&&active()?view:null,chooseDirectory:()=>bridge.chooseClientDirectory(),chooseProton:()=>bridge.chooseProtonScript(),report:(message,options)=>report(message,options)}));
-  const travel=feature('travel',()=>window.createTravelPage?.({call,ready:()=>ready()&&!active(),start:request=>startManagedOperation('startTravel',request,'travel'),cancel:cancelOperation,
-    operation:()=>operationKind==='travel'&&active()?view:null,report:message=>report(message)}));
   const about=feature('about',()=>window.createAboutPage?.({call,apply,ready:()=>ready()&&!active(),snapshot:()=>snapshot,clean:request=>startManagedOperation('cleanLauncher',request,'cleanup'),start:request=>startManagedOperation('installLauncherUpdate',request,'launcher-update'),cancel:cancelOperation,
     operation:()=>traits().about&&active()?view:null,report:(message,options)=>report(message,options)}));
   const setup=feature('setup',()=>window.createSetupWizard?.({call,snapshot:()=>snapshot,apply,chooseDirectory:()=>bridge.chooseClientDirectory(),chooseProton:()=>bridge.chooseProtonScript(),report:message=>report(message),
@@ -64,7 +60,6 @@ window.frontendConnection = (() => {
       applyCompatibility:'Compatibility settings saved.',
       completeSetup:'Initial setup completed.',
       installDesktop:'Application menu entry installed.',
-      closeTravel:'Travel session closed.'
     }[name];
     if(activity)report(activity,{error:false});
     if(name==='applyPreferences'){
@@ -80,7 +75,6 @@ window.frontendConnection = (() => {
   }
   function selectLogin(name) {
     login.name=name;const saved=account(name);
-    login.areaName=saved?.areaName||'';
     login.autoOtp=Boolean(saved?.hasOtp);login.steamAccount=Boolean(saved?.steamAccount);login.freeTrial=Boolean(saved?.freeTrial);
   }
   function present() {
@@ -90,19 +84,19 @@ window.frontendConnection = (() => {
     const editable=ready()&&!active();
     const actions=new Set(['region-settings','clear-log','local-otp']);
     if(ready())for(const name of ['open-official','status','refresh-official'])actions.add(name);
-    if(editable)for(const name of ['recover-game-auth','browse-client','accounts','login','travel','download','add-account','delete-account','save-account','discard-account'])actions.add(name);
+    if(editable)for(const name of ['browse-client','accounts','login','download','add-account','delete-account','save-account','discard-account'])actions.add(name);
     if(active()&&view?.state==='running')actions.add('cancel-operation');
     if(active()&&view?.state==='running'&&!replying)for(const name of ['submit-otp','skip-otp','dalamud-disable','dalamud-retry'])actions.add(name);
     if(active()&&view?.state==='running'&&!replying&&view?.challenge?.allowLocal)actions.add('dalamud-local');
     if(editor?.loading||!editor?.existing)actions.delete('delete-account');
     if(!editor||editor.loading||editor.readFailed)actions.delete('save-account');
-    if(!accountList||snapshot?.setupComplete===false){actions.delete('login');actions.delete('download');actions.delete('travel');}
+    if(!accountList||snapshot?.setupComplete===false){actions.delete('login');actions.delete('download');}
     for(const button of document.querySelectorAll('[data-demo],[data-action]')) {
       if(button.closest('#account-dialog'))continue;
       button.disabled=!actions.has(button.dataset.action);
       if(button.disabled)button.title=t(active()?'正在处理，请稍候…':'当前操作不可用。');else button.removeAttribute('title');
     }
-    const fields=new Set(['ui-language','region','client-language','cdkey','eu-language','login-name','auto-otp','steam-account','free-trial','enable-dalamud','no-plugins','china-area','credential-account','credential-name','credential-password','credential-secret']);
+    const fields=new Set(['ui-language','region','client-language','cdkey','eu-language','login-name','auto-otp','steam-account','free-trial','enable-dalamud','no-plugins','credential-account','credential-name','credential-password','credential-secret']);
     for(const field of document.querySelectorAll('#page input,#page select')) {
       // Each page controller owns its fields. Do not disable unrelated controls
       // that its unchanged-state render cache will intentionally leave intact.
@@ -119,14 +113,13 @@ window.frontendConnection = (() => {
     }
     if($('#login-name')&&document.activeElement!==$('#login-name'))$('#login-name').value=login.name;
     for(const [id,key] of [['auto-otp','autoOtp'],['steam-account','steamAccount'],['free-trial','freeTrial'],['enable-dalamud','enableDalamud'],['no-plugins','noPlugins']])if($('#'+id))$('#'+id).checked=login[key];
-    if($('#china-area'))options($('#china-area'),areas.map(x=>[x.name,x.name]),login.areaName||'');
     const status=$('.log-toolbar > span');if(status)status.textContent=t(failed?'后端连接失败，界面仍可浏览。':'操作日志');
     const hint=$('.setting-hint');if(hint)hint.hidden=true;
     const demos=$('.preview-tools');if(demos)demos.hidden=true;
     if($('#credential-name'))renderEditor();
     if($('#verification')&&view&&(traits().verification))renderOperation();
     const count=logView.lines().length;if($('#log-count'))$('#log-count').textContent=t(count===1?'1 条':'{count} 条',{count});
-    official?.sync(snapshot);official?.present();plugins?.sync();if(window.uiState.supports(snapshot,"compatibility"))compatibility?.sync();travel?.present();about?.sync();
+    official?.sync(snapshot);official?.present();plugins?.sync();if(window.uiState.supports(snapshot,"compatibility"))compatibility?.sync();about?.sync();
   }
   function redraw() {if(document.hidden){pendingRedraw=true;return;}pendingRedraw=false;if(snapshot)receive(snapshot);else present();}
   async function reloadAccounts(reset=false) {
@@ -137,27 +130,19 @@ window.frontendConnection = (() => {
     login.enableDalamud=data.enableDalamud;
     present();
   }
-  async function loadAreas() {
-    if(region()!=='ffxiv_cn'||active()||areaLoading)return;
-    areaLoading=true;
-    const selected=region();
-    try {const values=await call('listAreas',{region:selected});if(region()===selected){areas=values;present();}}
-    catch(error){if(region()===selected){present();report(error.message);}}
-    finally{areaLoading=false;}
-  }
   async function apply(change,rethrow=false) {
     if(!ready()||active()){if(rethrow)throw new Error(t('当前操作不可用。'));return;}
     applying=true;present();
     try {
       const previous=region();snapshot=await call('applyPreferences',change);
       if(previous!==region()) {
-        travel?.reset();generation++;view=null;editor=editors.get(selections.get(region()))||null;accountList=null;areas=[];
-        login={name:'',autoOtp:false,steamAccount:false,freeTrial:false,enableDalamud:false,areaName:snapshot.regions.find(x=>x.id===region())?.areaName||''};
+        generation++;view=null;editor=editors.get(selections.get(region()))||null;accountList=null;
+        login={name:'',autoOtp:false,steamAccount:false,freeTrial:false,enableDalamud:false};
         try{await reloadAccounts(true);}catch(error){fail(error);}
       }
       redraw();
     }catch(error){redraw();if(rethrow)throw error;fail(error);}
-    finally {applying=false;present();if(region()==='ffxiv_cn'&&areas.length===0)void loadAreas();}
+    finally {applying=false;present();}
   }
   function renderEditor() {
     const items=(accountList?.accounts??[]).map(item=>[item.name,item.name]);
@@ -215,7 +200,7 @@ window.frontendConnection = (() => {
     const needsLogin=kind==='launch'||region()==='ffxiv';
     if($('#login-name'))login.name=$('#login-name').value.trim();
     if(needsLogin&&region()!=='ffxiv_cn'&&(!account(login.name)||!account(login.name).hasPassword)){await guide(login.name);return;}
-    const request={region:region(),kind,account:login.name,areaName:$('#china-area')?.value||login.areaName||'',autoOtp:login.autoOtp,steamAccount:login.steamAccount,freeTrial:login.freeTrial,enableDalamud:login.enableDalamud,noPlugins:Boolean(login.noPlugins)};
+    const request={region:region(),kind,account:login.name,autoOtp:login.autoOtp,steamAccount:login.steamAccount,freeTrial:login.freeTrial,enableDalamud:login.enableDalamud,noPlugins:Boolean(login.noPlugins)};
     applying=true;present();
     try {
       await beginOperation('startOperation',request,'game');
@@ -233,7 +218,7 @@ window.frontendConnection = (() => {
     previousLogs=logView.lines().slice(-500);localLogs=[];lastViewKey='';
     operation=result.operationId;operationKind=kind;
     view={id:operation,region:request.region,state:'running',challenge:null,log:''};
-    if(traits(kind).home||kind==='travel'&&request.kind==='open')navigate('0');else present();
+    if(traits(kind).home)navigate('0');else present();
     await poll();
   }
   async function poll() {
@@ -256,11 +241,10 @@ window.frontendConnection = (() => {
         if(result.state==='completed'&&result.result?.exitForUpdate){applying=true;present();await bridge.quitForUpdate(id);return;}
         if(operationKind==='cleanup'&&result.state==='completed'&&result.result?.kind==='logs'){logRevision++;previousLogs=[];localLogs=[];logView.clear();lastViewKey='';}
         if(traits().about)about?.completed(result);
-        const travelLaunch=operationKind==='travel'&&travel?.completed(result);if(operationKind==='plugins')await plugins?.completed(result);if(operationKind==='compatibility')compatibility?.completed(result);present();if((traits().verification))renderOperation();
+        if(operationKind==='plugins')await plugins?.completed(result);if(operationKind==='compatibility')compatibility?.completed(result);present();if((traits().verification))renderOperation();
         // Window management and account refresh must not turn a successful game launch into a failure.
         if(result.launched&&result.state==='completed')try{if((await bridge.finishLaunch(id))?.released)return;}catch{report(t('界面退出准备失败；游戏启动结果不受影响。'));}
         try{snapshot=await call('snapshot');redraw();if(traits().accounts)await reloadAccounts(result.state==='completed');}catch(error){fail(error);}
-        if(travelLaunch)setTimeout(()=>void startOperation('launch'),0);
       }
     }catch(error){operation=null;view={...view,state:'failed',error:error.message,challenge:null};void syncCaptchaLayout();fail(error);if(!document.hidden&&(traits().verification))renderOperation();}
     finally{pollBusy=false;if(operation===id)pollTimer=setTimeout(()=>void poll(),document.hidden?2000:350);}
@@ -290,7 +274,7 @@ window.frontendConnection = (() => {
     const heading=document.createElement('div');heading.className='section-heading';
     const title=document.createElement('h2');title.id='verification-title';title.textContent=t('登录验证');heading.append(title);panel.append(heading);
     const body=document.createElement('div');body.className='verification-body';panel.append(body);
-    const text=document.createElement('p');text.className='muted';text.textContent=(challenge?.message||'').split('\n').map(line=>t(line)).join('\n')||t(view.state==='running'?'正在处理，请稍候…':view.state==='cancelling'?'正在取消…':view.state==='completed'?(operationKind==='recovery'?'跨区授权已恢复，请回到游戏重新点击跨区。':'操作已完成。'):view.state==='cancelled'?'已取消。':view.error||'操作失败，请查看日志。');body.append(text);
+    const text=document.createElement('p');text.className='muted';text.textContent=(challenge?.message||'').split('\n').map(line=>t(line)).join('\n')||t(view.state==='running'?'正在处理，请稍候…':view.state==='cancelling'?'正在取消…':view.state==='completed'?'操作已完成。':view.state==='cancelled'?'已取消。':view.error||'操作失败，请查看日志。');body.append(text);
     const buttons=document.createElement('div');buttons.className='row';
     const add=(action,label,disabled=false)=>{const button=document.createElement('button');button.dataset.action=action;button.textContent=t(label);button.disabled=disabled;buttons.append(button);return button;};
     if(challenge?.kind==='qr'&&challenge.image?.startsWith('data:image/png;base64,')){const image=document.createElement('img');image.src=challenge.image;image.alt=t('请使用叨鱼扫描二维码登录。');image.className='backend-qr';body.append(image);}
@@ -335,9 +319,9 @@ window.frontendConnection = (() => {
     });
     if(bridge?.captchaLayout){window.addEventListener('resize',()=>void syncCaptchaLayout());document.addEventListener('scroll',()=>void syncCaptchaLayout(),true);document.addEventListener('toggle',()=>void syncCaptchaLayout(),true);}
     document.addEventListener('click',event=>{
-      if(event.target.closest('[data-plugin-ui],[data-compatibility-ui],[data-travel-ui],[data-about-ui],[data-setup-ui],[data-otp-ui]'))return;
+      if(event.target.closest('[data-plugin-ui],[data-compatibility-ui],[data-about-ui],[data-setup-ui],[data-otp-ui]'))return;
       const button=event.target.closest('button');if(!button)return;
-      if(button.dataset.page!==undefined){setTimeout(()=>{if(currentPage()==='1'&&!active())void enterEditor().catch(fail);if(currentPage()==='0'&&areas.length===0)void loadAreas();},0);return;}
+      if(button.dataset.page!==undefined){setTimeout(()=>{if(currentPage()==='1'&&!active())void enterEditor().catch(fail);},0);return;}
       if(button.closest('#account-dialog'))return;
       if(button.dataset.action==='region-settings'||button.dataset.action==='clear-log'&&!view)return;
       event.stopImmediatePropagation();if(button.disabled)return;
@@ -353,8 +337,6 @@ window.frontendConnection = (() => {
           case 'delete-account':editor.delete=!editor.delete;editor.dirty=true;present();break;
           case 'save-account':await saveEditor();break;
           case 'local-otp':window.openLocalOtp(editor?.secret||'');break;
-          case 'travel':await startManagedOperation('startTravel',{kind:'open',account:$('#login-name')?.value.trim()||login.name},'travel');break;
-          case 'recover-game-auth':await recoverGameAuthentication(true);break;
           case 'login':await startOperation('launch');break;
           case 'download':await startOperation('game-update');break;
           case 'submit-otp':if(!/^\d{6}$/.test($('#otp')?.value||'')){feedback('请输入六位数字。');break;}await reply($('#otp').value);break;
@@ -367,7 +349,7 @@ window.frontendConnection = (() => {
       })().catch(fail);
     },true);
     document.addEventListener('change',event=>{
-      if(event.target.closest('[data-plugin-ui],[data-compatibility-ui],[data-travel-ui],[data-about-ui],[data-setup-ui],[data-otp-ui]'))return;
+      if(event.target.closest('[data-plugin-ui],[data-compatibility-ui],[data-about-ui],[data-setup-ui],[data-otp-ui]'))return;
       const field=event.target;
       event.stopImmediatePropagation();
       void (async()=>{
@@ -378,7 +360,6 @@ window.frontendConnection = (() => {
         else if(field.id==='cdkey')await apply({cdKeyVersion:field.value});
         else if(field.id==='eu-language')await apply({euShopLanguage:{'English(UK)':'en-gb','Français':'fr-fr','Deutsch':'de-de'}[field.value]});
         else if(field.id==='credential-account')await openEditor(field.value);
-        else if(field.id==='china-area')login.areaName=field.value;
         else if(field.id==='login-name'){selectLogin(field.value.trim());present();if(login.name&&region()!=='ffxiv_cn'&&accountList&&!account(login.name))await guide(login.name);}
         else {const key=({'auto-otp':'autoOtp','steam-account':'steamAccount','free-trial':'freeTrial','enable-dalamud':'enableDalamud','no-plugins':'noPlugins'})[field.id];if(key)login[key]=field.checked;}
       })().catch(fail);
@@ -388,15 +369,10 @@ window.frontendConnection = (() => {
       if(key&&editor&&!editor.loading){editor[key]=event.target.value;editor.dirty=true;}
     },true);
     document.addEventListener('keydown',event=>{
-      if(event.target.closest('[data-otp-ui],[data-about-ui],[data-setup-ui],[data-travel-ui],[data-plugin-ui]'))return;
+      if(event.target.closest('[data-otp-ui],[data-about-ui],[data-setup-ui],[data-plugin-ui]'))return;
       if(event.target.id==='otp'&&event.key==='Enter'){event.stopImmediatePropagation();event.preventDefault();if(/^\d{6}$/.test(event.target.value))void reply(event.target.value).catch(fail);else feedback('请输入六位数字。');}
       if(active()&&event.key==='Escape'){event.stopImmediatePropagation();void cancelOperation().catch(fail);}
     },true);
-  }
-  async function recoverGameAuthentication(manual) {
-    if(!bridge?.checkGameRecovery||active())return;
-    if((await call('checkGameRecovery')).required)await startManagedOperation('startGameRecovery',{},'recovery');
-    else if(manual)feedback('当前没有需要恢复授权的游戏会话。');
   }
   async function start(onSnapshot,onError) {
     if(!integration)return;
@@ -405,9 +381,7 @@ window.frontendConnection = (() => {
     };for(const message of pendingReports.splice(0))report(message);present();
     try {
       snapshot=await call('snapshot');if(snapshot.protocolVersion!==5){snapshot=null;throw new Error('Backend protocol version mismatch.');}
-      login.areaName=snapshot.regions.find(x=>x.id===region())?.areaName||'';
-      redraw();try{await reloadAccounts(true);}catch(error){fail(error);}if(region()==='ffxiv_cn')void loadAreas();setup?.start();about?.start();
-      await recoverGameAuthentication(false);
+      redraw();try{await reloadAccounts(true);}catch(error){fail(error);}setup?.start();about?.start();
     }catch(error){if(!snapshot)failed=true;fail(error);}
     present();
   }

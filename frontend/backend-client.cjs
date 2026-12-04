@@ -32,7 +32,7 @@ class BackendClient {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         // These reads run outside the host command loop and cannot mutate settings.
-        if (method === 'compatibility.read' || method === 'areas.list') {
+        if (method === 'compatibility.read') {
           this.pending.delete(id);reject(new Error('read-timeout'));return;
         }
         // A stalled sequential host cannot safely accept another settings mutation.

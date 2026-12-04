@@ -12,7 +12,7 @@ internal static class RegionSettingsStorage
      nameof(RegionSettings.CdKeyVersion), nameof(RegionSettings.EuShopLanguage),
      nameof(RegionSettings.UseSteamPrefix), nameof(RegionSettings.SteamCompatibilityData)];
     private static readonly HashSet<string> ChinaOnly =
-    [nameof(RegionSettings.AreaName), nameof(RegionSettings.DeviceProfiles)];
+    [nameof(RegionSettings.DeviceProfiles)];
     private static readonly IReadOnlyDictionary<string, JsonSerializerOptions> Contracts =
         LinuxSettings.Regions.ToDictionary(r => r.Id, r => CreateOptions(r.Id));
 
@@ -37,7 +37,7 @@ internal static class RegionSettingsStorage
     {
         var value=JsonSerializer.Deserialize<RegionSettings>(json,Options(region)) ?? throw new IOException("Empty region configuration.");
         if(value.Accounts==null||value.DeviceProfiles==null||value.Accounts.Any(x=>x.Value==null)||
-           value.GamePath==null||value.Account==null||value.AreaName==null||value.EuShopLanguage==null||value.SteamCompatibilityData==null)
+           value.GamePath==null||value.Account==null||value.EuShopLanguage==null||value.SteamCompatibilityData==null)
             throw new IOException("Invalid region configuration.");
         return value;
     }

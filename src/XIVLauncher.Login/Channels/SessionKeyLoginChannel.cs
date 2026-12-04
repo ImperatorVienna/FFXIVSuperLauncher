@@ -25,7 +25,6 @@ public sealed class SessionKeyLoginChannel
 
         try
         {
-            context.BindLoginSessionRefresh(request.LoginSessionRefreshSink, tgt, guid);
             return LoginChannelContext.BuildOkLoginResult(request.Account, sndaId, null, newAutoLoginSessionKey, LoginType.QuickLogin, tgt, guid, request.DeviceProfile);
         }
         catch (Exception ex)

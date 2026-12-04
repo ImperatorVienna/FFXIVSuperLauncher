@@ -7,9 +7,9 @@ namespace XIVLauncher.Linux;
 // Only presentation properties are translated; identifiers, credentials and logs are untouched.
 public static partial class Localization
 {
-    public static readonly (string Id, string Name)[] Languages = [("zh-CN", "简体中文"), ("zh-TW", "繁體中文"), ("ja", "日本語"), ("en", "English")];
+    public static readonly (string Id, string Name)[] Languages = [("en", "English"), ("de", "Deutsch"), ("fr", "Français"), ("ja", "日本語"), ("zh-CN", "简体中文"), ("zh-TW", "繁體中文")];
     private static Dictionary<string, string> strings = new();
-    public static string Language { get; private set; } = "zh-CN";
+    public static string Language { get; private set; } = "en";
     public static IReadOnlyDictionary<string,string> Catalog(string language)
     {
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream($"XIVLauncher.Linux.Resources.Locales.{language}.json");
@@ -48,7 +48,7 @@ public static partial class Localization
             if ((key.EndsWith('：') || key.EndsWith(":")) && text.StartsWith(key))
             {
                 var suffix = strings.GetValueOrDefault(text[key.Length..], text[key.Length..]);
-                var separator = Language == "en" && value.EndsWith(':') && suffix.Length > 0 && !char.IsWhiteSpace(suffix[0]) ? " " : "";
+                var separator = Language is "en" or "de" or "fr" && value.EndsWith(':') && suffix.Length > 0 && !char.IsWhiteSpace(suffix[0]) ? " " : "";
                 return value + separator + suffix;
             }
         return text;

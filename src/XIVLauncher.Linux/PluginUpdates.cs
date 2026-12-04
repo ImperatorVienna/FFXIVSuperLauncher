@@ -6,6 +6,14 @@ namespace XIVLauncher.Linux;
 public sealed record PluginUpdate(OfflinePlugin Plugin, Version Version, Uri Repository, Uri Download, bool Testing, string ManifestSnapshot);
 public sealed record PluginUpdatePlan(string Root, string Region, string ConfigSnapshot, IReadOnlyList<PluginUpdate> Updates, IReadOnlyList<string> Problems);
 
+// Only archive metadata is exposed; transport errors may contain sensitive URLs or response bodies.
+internal sealed class PluginUpdateFailure(string plugin, string phase, string? entry, int? attributes, Exception inner)
+    : IOException("Plugin installation failed. See the diagnostic log for details.", inner)
+{
+    internal string Diagnostic => $"Plugin update: {Newtonsoft.Json.JsonConvert.SerializeObject(plugin)}; phase: {phase}" +
+        (entry == null ? "" : $"; ZIP entry: {Newtonsoft.Json.JsonConvert.SerializeObject(entry)}; attributes: 0x{attributes:X8}");
+}
+
 // No plugin assemblies are loaded. Repository identity is compared before selecting by InternalName.
 public sealed class PluginUpdates(HttpClient client)
 {
@@ -78,27 +86,39 @@ public sealed class PluginUpdates(HttpClient client)
         if (!plan.Updates.Contains(update)) throw new IOException("Plugin update does not belong to this plan.");
         var root = plan.Root; var stage = Path.Combine(root, ".plugin-update-" + Guid.NewGuid().ToString("N"));
         SafePath(root, stage); Directory.CreateDirectory(stage);
+        var phase = "download";
+        string? archiveEntry = null;
+        int? archiveAttributes = null;
         try
         {
             var zip = Path.Combine(stage, "download.zip");
             await UpdateDownload.FileAsync(client, update.Download.AbsoluteUri, zip, token);
             var extracted = Path.Combine(stage, "files"); Directory.CreateDirectory(extracted);
+            phase = "open archive";
             using (var archive = ZipFile.OpenRead(zip))
             {
                 if (archive.Entries.Count > 20000 || archive.Entries.Sum(e => e.Length) > 1024L * 1024 * 1024) throw new IOException("Plugin archive is too large.");
                 foreach (var entry in archive.Entries)
                 {
                     token.ThrowIfCancellationRequested();
+                    phase = "validate archive entry";
+                    archiveEntry = entry.FullName;
+                    archiveAttributes = entry.ExternalAttributes;
                     if (entry.FullName.Contains('\\') || entry.FullName.Contains(':') || ((entry.ExternalAttributes >> 16) & 0xf000) == 0xa000) throw new IOException("Plugin archive contains an unsafe path.");
+                    phase = "validate extraction path";
                     var path = Path.GetFullPath(Path.Combine(extracted, entry.FullName)); SafePath(extracted, path);
+                    phase = "extract entry";
                     if (entry.FullName.EndsWith('/')) { Directory.CreateDirectory(path); continue; }
                     Directory.CreateDirectory(Path.GetDirectoryName(path)!); entry.ExtractToFile(path);
                 }
             }
+            archiveEntry = null; archiveAttributes = null;
+            phase = "validate manifest and plugin identity";
             var manifestPath = Path.Combine(extracted, update.Plugin.InternalName + ".json");
             var manifest = JObject.Parse(File.ReadAllText(manifestPath));
             if (manifest.Value<string>("InternalName") != update.Plugin.InternalName || !Version.TryParse(manifest.Value<string>("AssemblyVersion"), out var version) || version != update.Version
                 || !File.Exists(Path.Combine(extracted, update.Plugin.InternalName + ".dll"))) throw new IOException("Downloaded plugin identity or version does not match its repository.");
+            phase = "preserve installed plugin settings";
             var old = JObject.Parse(update.ManifestSnapshot);
             foreach (var key in new[] { "WorkingPluginId", "Disabled", "ScheduledForDeletion", "InstalledFromUrl" })
                 if (old[key] != null) manifest[key] = old[key]!.DeepClone();
@@ -108,6 +128,7 @@ public sealed class PluginUpdates(HttpClient client)
             File.Delete(Path.Combine(extracted, ".disabled")); File.Delete(Path.Combine(extracted, ".testing"));
             if (File.Exists(Path.Combine(Path.GetDirectoryName(update.Plugin.ManifestPath)!, ".disabled"))) File.WriteAllText(Path.Combine(extracted, ".disabled"), "");
             var target = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(update.Plugin.ManifestPath))!, update.Version.ToString());
+            phase = "verify installed state and game status";
             using var gate = new FileStream(Path.Combine(root, ".plugin-sync.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
             token.ThrowIfCancellationRequested(); ensureIdle();
             SafePath(root, target); SafePath(root, update.Plugin.ManifestPath);
@@ -115,8 +136,11 @@ public sealed class PluginUpdates(HttpClient client)
             var current = OfflinePluginManager.Read(root, plan.Region).Plugins.SingleOrDefault(x => x.InternalName == update.Plugin.InternalName);
             if (current?.ManifestPath != update.Plugin.ManifestPath || current.WorkingId != update.Plugin.WorkingId) throw new IOException("Installed plugin changed; check updates again.");
             if (Directory.Exists(target)) throw new IOException("The target plugin version already exists; no files were overwritten.");
+            phase = "commit plugin directory";
             Directory.Move(extracted, target); // Same filesystem; old version/config remain intact on failure.
         }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or Newtonsoft.Json.JsonException or HttpRequestException)
+        { throw new PluginUpdateFailure(update.Plugin.InternalName, phase, archiveEntry, archiveAttributes, ex); }
         finally { Directory.Delete(stage, true); }
     }
     internal static void SafePath(string root, string path) => ContainedPath.Ensure(root, path,

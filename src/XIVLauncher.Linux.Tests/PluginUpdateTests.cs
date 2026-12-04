@@ -113,5 +113,34 @@ public sealed class PluginUpdateTests : IDisposable
         var plan = await new PluginUpdates(client).CheckAsync(root, "ffxiv_cn", new(17, 0), default);
         Assert.Equal("Second", Assert.Single(plan.Updates).Plugin.InternalName); Assert.Single(plan.Problems);
     }
+    [Fact]
+    public void FailureDiagnosticsIdentifyPluginAndEntryWithoutLeakingTransportSecrets()
+    {
+        var error = new PluginUpdateFailure("Example", "validate archive entry", "assets\\file\n.dll", 0,
+            new IOException("secret response body and token"));
+        var diagnostic = Frontend.FrontendErrors.Diagnostic(error);
+        Assert.Contains("Example", diagnostic);
+        Assert.Contains("validate archive entry", diagnostic);
+        Assert.Contains("assets\\\\file\\n.dll", diagnostic);
+        Assert.Contains("attributes: 0x00000000", diagnostic);
+        Assert.DoesNotContain("secret", diagnostic);
+    }
+
+    [Fact]
+    public async Task FailedExtractionReportsTheExactArchiveEntry()
+    {
+        Installed();
+        using var client = new HttpClient(new Handler(request => request.RequestUri!.AbsolutePath.EndsWith("zip")
+            ? new(HttpStatusCode.OK) { Content = new ByteArrayContent(Zip(traversal: true)) }
+            : Json(new JArray(Manifest()))));
+        var updater = new PluginUpdates(client);
+        var plan = await updater.CheckAsync(root, "ffxiv_cn", new(17, 0), default);
+        var error = await Assert.ThrowsAsync<PluginUpdateFailure>(() => updater.InstallAsync(plan, Assert.Single(plan.Updates), () => { }, default));
+        Assert.Contains("validate extraction path", error.Diagnostic);
+        Assert.Contains("../outside", error.Diagnostic);
+        Assert.IsType<IOException>(error.InnerException);
+        Assert.Empty(Directory.GetDirectories(root, ".plugin-update-*"));
+    }
+
     public void Dispose() { if (Directory.Exists(root)) Directory.Delete(root, true); }
 }

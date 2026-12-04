@@ -85,7 +85,7 @@ public sealed class Release0100Tests : IDisposable
             else { events.Add("game-update"); var reply=new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent("")};reply.Headers.Add("X-Patch-Unique-Id","uid");return Task.FromResult(reply); }
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(text)});
         }));
-        var context = new RegionLoginContext(settings, null, [], new XIVLauncher.Login.Client.LoginRequest(), "synthetic", _=>{}, (_,_)=>throw new InvalidOperationException("Global must not request TC verification"), RequestManualOtp: _=>{events.Add("otp");return Task.FromResult("012345");}, UpdateAfterLogin: _=>{events.Add("boot-update");return Task.CompletedTask;});
+        var context = new RegionLoginContext(settings, new XIVLauncher.Login.Client.LoginRequest(), "synthetic", _=>{}, (_,_)=>throw new InvalidOperationException("Global must not request TC verification"), RequestManualOtp: _=>{events.Add("otp");return Task.FromResult("012345");}, UpdateAfterLogin: _=>{events.Add("boot-update");return Task.CompletedTask;});
         await new XIVLauncher.Linux.Global.GlobalLogin(client).AuthenticateAsync(context, default);
         Assert.Equal(new[]{"top","otp","login","boot-update","game-update"},events);
     }

@@ -2,9 +2,9 @@
 // Synthetic browser fixture only, loaded by create-preview-fixture.cjs. No disk/network/game access.
 (() => {
   const ok=result=>Promise.resolve({ok:true,result:structuredClone(result)});
-  const snapshot={protocolVersion:5,autoCheckUpdates:true,setupComplete:new URL(location.href).searchParams.get("setup")!=="new",language:'en',selectedRegion:'ffxiv',protonScript:'/fixture/proton',regions:['ffxiv_cn','ffxiv_tc','ffxiv'].map(id=>({id,gamePath:(new URL(location.href).searchParams.get('platform')==='windows'?'C:\\Games\\':'/fixture/')+id,clientVersion:'test',dalamudVersion:'test',enableDalamud:false,areaName:'陆行鸟',cdKeyVersion:'NA',euShopLanguage:'en-gb',clientLanguage:1}))};
+  const snapshot={protocolVersion:5,autoCheckUpdates:true,setupComplete:new URL(location.href).searchParams.get("setup")!=="new",language:'en',selectedRegion:'ffxiv',protonScript:'/fixture/proton',regions:['ffxiv_cn','ffxiv_tc','ffxiv'].map(id=>({id,gamePath:(new URL(location.href).searchParams.get('platform')==='windows'?'C:\\Games\\':'/fixture/')+id,clientVersion:'test',dalamudVersion:'test',enableDalamud:false,cdKeyVersion:'NA',euShopLanguage:'en-gb',clientLanguage:1}))};
   const windows=new URL(location.href).searchParams.get('platform')==='windows';
-  snapshot.capabilities=['preferences.language','preferences.region','preferences.paths','accounts','launch','game-update','official-news','official-browser','plugins','plugin-sync','dalamud-update','travel','setup','about','launcher-update',...(windows?[]:['compatibility'])];
+  snapshot.capabilities=['preferences.language','preferences.region','preferences.paths','accounts','launch','game-update','official-news','official-browser','plugins','plugin-sync','dalamud-update','setup','about','launcher-update',...(windows?[]:['compatibility'])];
   snapshot.isAppImage=!windows;
   const records={ffxiv_cn:{ChinaFixture:{password:'',secret:''}},ffxiv_tc:{TaiwanFixture:{password:'fixture-password',secret:''}},ffxiv:{FixtureAccount:{password:'fixture-password',secret:'JBSWY3DPEHPK3PXP'}}};
   const list=region=>({region,selectedAccount:Object.keys(records[region])[0]||'',enableDalamud:snapshot.regions.find(x=>x.id===region).enableDalamud,accounts:Object.entries(records[region]).map(([name,r])=>({name,hasPassword:!!r.password,hasOtp:!!r.secret,steamAccount:false,freeTrial:false}))});
@@ -34,6 +34,7 @@
     const value=operation.pluginRequest;
     if(mode==='write-failed'){operation.state='failed';operation.error='Synthetic plugin write failure.';delete operation.pluginRequest;return;}
     if(value.kind==='apply')for(const item of pluginLists[value.region])if(Object.hasOwn(value.states,item.id))item.enabled=value.states[item.id];
+    if(value.kind==='delete')pluginLists[value.region]=pluginLists[value.region].filter(item=>!value.plugins.includes(item.id));
     if(value.kind==='check-repository')operation.result={kind:'repository-checked',count:3};
     if(value.kind==='sync')operation.result={kind:'plugins-synced',targets:value.targets,backupDirectory:'/fixture/sync-backups/test'};
     if(value.kind==='check-updates')operation.result={kind:'plugin-updates',plan:{region:value.region,planId:'fixture-plan',updates:[{id:'Sample',name:'Fixture plugin <img src=x>',fromVersion:'1.0.0',toVersion:'2.0.0',repository:'https://fixture.invalid/master.json'}],problems:[]}};
@@ -42,7 +43,6 @@
     delete operation.pluginRequest;
   }
   const compatibility={protonScript:'/fixture/proton',steamRoot:'/fixture/Steam',dataDirectory:'/fixture/shared-pfx',registered:false,registeredRoot:'',canRegister:true,useSteamPrefix:false,steamPrefix:'',runtimes:[{name:'Synthetic Proton',script:'/fixture/proton',ready:true}],prefixes:[{name:'Global (Steam)',path:'/fixture/Steam/steamapps/compatdata/39210'}]};
-  const travel={session:'fixture-travel-session',revision:'fixture-travel-revision',account:'ChinaFixture',source:'1',character:'fixture-role',sources:[{id:'1',name:'Source',groups:[{id:'1:10',name:'Source world'}]},{id:'2',name:'Destination',groups:[{id:'2:20',name:'Destination world'}]}],characters:[{id:'fixture-role',name:'Fixture Character'}],targets:[{id:'2',name:'Destination',groups:[{id:'2:20',name:'Destination world'}]}],orders:[{id:'fixture-order',name:'Fixture Character',from:'Source / Source world',to:'Destination / Destination world',created:'2026-10-09'}],page:1,pages:1,completedArea:null};
   window.launcherBridge={
     snapshot:()=>ok(snapshot),
     applyPreferences:change=>{
@@ -75,7 +75,6 @@
       if(value.delete)delete records[value.region][value.name];else records[value.region][value.name]={password:value.password,secret:value.secret};
       return ok({saved:true});
     },
-    listAreas:()=>ok([{name:'陆行鸟'},{name:'莫古力'}]),
     readPluginRepositories:({region})=>ok(repositories[region]),
     savePluginRepositories:value=>ok(repositories[value.region]={...repositories[value.region],...structuredClone(value)}),
     readPlugins:({region})=>new URL(location.href).searchParams.get('plugins')==='failed'?Promise.resolve({ok:false,code:'operation-failed',message:'Synthetic plugin read failure.'}):ok({region,revision:'fixture-plugin-list',dalamudVersion:'17.0.0',plugins:pluginLists[region],problemCount:0}),
@@ -84,15 +83,6 @@
       operation={id:'fixture-operation-'+(++sequence),region:value.region,state:'running',challenge:null,log:'[TEST] Plugin operation started: '+value.kind,launched:false,pluginRequest:value,polls:0};
       return ok({operationId:operation.id});
     },
-    startTravel:value=>{
-      travel.completedArea=value.kind==='transfer'?'Destination':value.kind==='return'?'Source':null;
-      if(value.kind==='source')travel.source=value.source;
-      if(value.kind==='character')travel.character=value.character;
-      if(travel.completedArea){snapshot.regions[0].areaName=travel.completedArea;travel.characters=[];travel.targets=[];}
-      operation={id:'fixture-operation-'+(++sequence),region:'ffxiv_cn',state:new URL(location.href).searchParams.get('travel')==='slow'?'running':'completed',challenge:null,log:'[TEST] Travel: '+value.kind,launched:false,result:structuredClone(travel)};
-      return ok({operationId:operation.id});
-    },
-    closeTravel:()=>ok({closed:true}),
     readCompatibility:()=>ok(compatibility),
     applyCompatibility:value=>{
       if(value.useSteamPrefix&&!compatibility.steamPrefix || new URL(location.href).searchParams.get('compatibility')==='failed')return Promise.resolve({ok:false,code:'operation-failed',message:'Synthetic compatibility write failure.'});

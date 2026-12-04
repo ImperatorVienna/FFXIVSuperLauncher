@@ -7,6 +7,7 @@
 <p align="center">啟動器的 UI 相較於官方啟動器過於<strong>醜陋</strong>？</p>
 <p align="center">某個外掛更新導致遊戲崩潰，每次都得<strong>停用全部外掛</strong>登入，才能再逐一啟用其他外掛？</p>
 <p align="center">……</p>
+
 <p align="center"><strong>以上問題，下載 FFXIV Super Launcher，一次為你解決！</strong></p>
 <p align="center"><a href="https://github.com/ImperatorVienna/FFXIVSuperLauncher/releases"><strong>下載 FFXIV Super Launcher →</strong></a></p>
 
@@ -14,15 +15,13 @@
   <img src="src/XIVLauncher.Linux/Resources/icon.png" width="128" height="128" alt="FFXIV Super Launcher 圖示">
 </p>
 
-<p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <strong>繁體中文</strong> · <a href="README.ja.md">日本語</a> · <a href="README.md">English</a>
-</p>
+<p align="center"><a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <strong>繁體中文</strong></p>
 
 # FFXIV Super Launcher
 
-## 2.2.0 更新
+## 2.2.1 版本
 
-Windows x64 與 Linux x86_64 現已同步發行。2.2.0 新增 Windows 原生啟動及桌面捷徑，改善 Dalamud 更新復原與中國版掃碼登入，並最佳化操作介面。詳見 [2.2.0 更新公告](docs/releases/2.2.0.zh-TW.md)。
+新增德語、法語介面，移除中國版跨大區功能、相關外掛通訊及大區選擇入口。詳見[更新公告](docs/releases/2.2.1.zh-TW.md)。Windows x64 與 Linux x86_64 同步發行。
 
 適用於 **Windows 與 Linux** 的社群版 FINAL FANTASY XIV（FFXIV）啟動器，支援**中國版、繁體中文版及國際版**用戶端。Windows 原生啟動遊戲，Linux 呼叫已安裝的 Proton。
 
@@ -42,9 +41,8 @@ Windows x64 與 Linux x86_64 現已同步發行。2.2.0 新增 Windows 原生啟
 - **Dalamud 和外掛**：可選擇啟用 Dalamud；無須進入遊戲即可管理外掛啟用狀態，並檢查 Dalamud 與外掛更新。
 - **跨遊戲版本同步**：透過「同步第三方倉庫」「同步已安裝的外掛程式」和「同步外掛程式設定」分別同步所選類別；選擇來源及目標遊戲版本後執行。第三方倉庫同步僅替換倉庫清單及啟用狀態，始終保留目標主倉庫、預置倉庫開關和其他 Dalamud 設定；原資料保留備份。
 - **Steam 整合**：兩平台均支援國際版（Steam 版）帳號驗證，驗證時須執行 Steam。Linux 另提供 Steam 相容性工具註冊、透過 Steam 啟動時全螢幕及 Steam 虛擬鍵盤；Windows 不顯示這些 Linux 專用設定。
-- **介面與公告**：Electron 圖形介面支援简体中文、繁體中文、日本語、English，即時切換，無須重新啟動；顯示對應遊戲版本的官方活動與公告，並提供遊戲官網、伺服器狀態等官方頁面入口。
+- **介面與公告**：Electron 圖形介面支援English、Deutsch、Français、日本語、简体中文、繁體中文，即時切換，無須重新啟動；顯示對應遊戲版本的官方活動與公告，並提供遊戲官網、伺服器狀態等官方頁面入口。
 - **第三方外掛倉庫**：在外掛管理右側新增、編輯、啟用/停用、刪除倉庫或檢查連線；中國版外掛更新同時識別啟用的預置倉庫。
-- **中國版超域傳送**：支援提交傳送、查詢歷史和返回原區，可在完成後啟動遊戲。適配 DCTravelerX（[Dalamud-DailyRoutines/DCTraveler](https://github.com/Dalamud-DailyRoutines/DCTraveler)）遊戲內跨大區及授權恢復。
 - **儲存空間清理**：在「關於」中清理下載快取、日誌和內建瀏覽器快取；啟動時自動回收可確認失效的工作階段記錄。
 
 使用第三方啟動器、Dalamud 和外掛前，請閱讀遊戲相關服務條款並自行評估使用風險。Dalamud 預設關閉，本專案不提供帳號安全或外掛可用性保證。
@@ -77,7 +75,7 @@ Windows x64 與 Linux x86_64 現已同步發行。2.2.0 新增 Windows 原生啟
 
 ### Windows ZIP
 
-下載並完整解壓縮 `FFXIVSuperLauncher-2.2.0-win-x64.zip`，將 `FFXIV Super Launcher` 資料夾放在可寫入的位置，執行 `FFXIVSuperLauncher.exe`。請勿直接在壓縮檔內執行，也不要只移動 EXE。執行套件已內附 .NET 與 Electron。
+下載並完整解壓縮 `FFXIVSuperLauncher-2.2.1-win-x64.zip`，將 `FFXIV Super Launcher` 資料夾放在可寫入的位置，執行 `FFXIVSuperLauncher.exe`。請勿直接在壓縮檔內執行，也不要只移動 EXE。執行套件已內附 .NET 與 Electron。
 
 啟動器會更新固定啟動指令碼及附有圖示的桌面捷徑。移動或重新命名後，直接執行 EXE 一次即可更新路徑；不會註冊開始功能表。Windows 初次設定略過 Steam / Proton 路徑探索。Steam 帳號驗證仍需執行 Steam，但驗證本身不需要填寫 Steam 安裝路徑。
 
@@ -93,7 +91,7 @@ Windows x64 與 Linux x86_64 現已同步發行。2.2.0 新增 Windows 原生啟
 
 在「語言和版本」頁面中：
 
-- **啟動器介面語言**：選擇後立即儲存並切換所有頁面，無須重新啟動啟動器。
+- **啟動器介面語言**：選單依序為 English、Deutsch、Français、日本語、简体中文、繁體中文，首次啟動預設英語。選擇後立即儲存並切換所有頁面，不改變遊戲用戶端語言或網頁偏好。
 - **國際版用戶端語言**：僅在選擇國際版時顯示，可選日本語、English、Français、Deutsch。選擇後立即儲存，下次啟動遊戲時生效；遊戲執行時禁止修改，切換到其他遊戲版本不會清除這項選擇。
 - **帳號 CDKey 版本**：依帳號實際授權選擇 JP、NA 或 EU，預設 NA。此設定用於選擇對應的官網、商城、Mog Station 和活動公告來源，不會改變帳號授權。
 - **官網及商城偏好語言**：僅在 CDKey 版本選擇 EU 時顯示，可選 English(UK)、Français、Deutsch，並用於選擇相應語言的官網、商城及公告。上述網頁偏好變更後自動儲存，獨立於用戶端語言。
@@ -155,13 +153,9 @@ Dalamud 更新連線逾時時，可以選擇使用現有可用版本繼續啟動
 
 跨遊戲版本同步外掛前，請確認目標遊戲版本的 Dalamud API 與外掛版本相容。同步會覆蓋所選目標的資料。目前不要將繁體中文版外掛 DLL 與其他遊戲版本的版本直接混用。
 
-## 中國版遊戲內跨大區
+## 遊戲啟動後的程序
 
-本啟動器為 **DCTravelerX**（[Dalamud-DailyRoutines/DCTraveler](https://github.com/Dalamud-DailyRoutines/DCTraveler)）提供 Windows 與 Linux 分平台啟動器通訊支援。啟用中國版 Dalamud、安裝相容版本的 DCTravelerX，並透過本啟動器登入遊戲後，可在外掛中使用遊戲內跨大區功能。此適配不代表 ottercorp 的 DcTraveler 或其他外掛已獲相容保證。
-
-遊戲啟動後前端介面可以關閉，背景程序會繼續維護遊戲工作階段、跨區授權及 Steam 狀態。不要手動結束該背景程序。再次開啟啟動器可恢復前端介面。
-
-跨區登入授權過期時，背景程序先嘗試使用已儲存的快速登入憑證恢復。仍需掃碼時，開啟啟動器，或點擊「超域傳送」下方的「重新授權遊戲內跨區」，使用**目前遊戲帳號**完成掃碼，無須退出遊戲。恢復成功後回到遊戲重新點擊跨區；啟動器不會自動重新提交結果不明確的跨區訂單。取消、失敗或逾時會結束本次掃碼，背景掃碼最長等待五分鐘。
+已移除中國版超域傳送及 DCTravelerX 外掛通訊，登入從官方列表中的陸行鳥入口讀取伺服器位址，不傳送 AreaID，不再儲存帳號的大區選擇，既有憑據中的舊欄位會被忽略。遊戲啟動後 Electron 前端結束。Linux 保留背景監督程序以維持執行環境掛載；透過 Steam 啟動時亦保留遊戲執行狀態追蹤。Windows 一般桌面啟動會在確認遊戲執行後結束後端。
 
 ## 儲存空間清理
 

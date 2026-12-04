@@ -24,6 +24,41 @@ public sealed class OfflinePluginManagerTests : IDisposable
     private void Config(JObject content) => File.WriteAllText(ConfigPath, content.ToString());
     private OfflinePluginList Read() => OfflinePluginManager.Read(root, Region);
     [Fact]
+    public void DeleteRemovesAllPluginVersionsButPreservesSettingsAndOtherPlugins()
+    {
+        var first = Plugin(); Plugin(version: "2.0"); var other = Plugin("Other"); var foreign = Plugin(region: "ffxiv_tc");
+        Config(new JObject { ["DefaultProfile"] = Profile(Entry(true)) });
+        var config = File.ReadAllText(ConfigPath);
+        var settings = Path.Combine(root, Region, "dalamud/pluginConfigs/Test.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(settings)!); File.WriteAllText(settings, "keep");
+        OfflinePluginManager.Delete(root, Region, Read(), "Test", () => { });
+        Assert.False(Directory.Exists(Path.GetDirectoryName(first)));
+        Assert.True(Directory.Exists(other)); Assert.True(Directory.Exists(foreign));
+        Assert.Equal(config, File.ReadAllText(ConfigPath)); Assert.Equal("keep", File.ReadAllText(settings));
+        Assert.Single(Read().Plugins);
+    }
+    [Fact]
+    public void DeleteRejectsRunningGameStaleListAndUnknownIdentity()
+    {
+        var folder = Plugin(); var snapshot = Read();
+        Assert.Throws<InvalidOperationException>(() => OfflinePluginManager.Delete(root, Region, snapshot, "Test", () => throw new InvalidOperationException("running")));
+        Assert.Throws<IOException>(() => OfflinePluginManager.Delete(root, Region, snapshot, "../pluginConfigs", () => { }));
+        Plugin(version: "2.0");
+        Assert.Throws<IOException>(() => OfflinePluginManager.Delete(root, Region, snapshot, "Test", () => { }));
+        Assert.True(Directory.Exists(folder));
+    }
+    [Fact]
+    public void DeleteRefusesLinkedDescendantsBeforeDeletingFiles()
+    {
+        if (OperatingSystem.IsWindows()) return; // Windows CI may lack symlink privileges.
+        var folder = Plugin(); var outside = Path.Combine(root, "outside");
+        Directory.CreateDirectory(outside);File.WriteAllText(Path.Combine(outside, "keep"), "keep");
+        Directory.CreateSymbolicLink(Path.Combine(folder, "linked"), outside);
+        Assert.Throws<IOException>(() => OfflinePluginManager.Delete(root, Region, Read(), "Test", () => { }));
+        Assert.True(File.Exists(Path.Combine(folder, "Test.dll")));Assert.True(File.Exists(Path.Combine(outside, "keep")));
+        Directory.Delete(Path.Combine(folder, "linked"));
+    }
+    [Fact]
     public void RefreshReadsExternalStateWithoutWritingFiles()
     {
         Plugin(); Config(new JObject { ["DefaultProfile"] = Profile(Entry(true)) });

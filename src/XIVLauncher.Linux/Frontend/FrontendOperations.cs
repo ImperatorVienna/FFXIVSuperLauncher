@@ -1,6 +1,6 @@
 namespace XIVLauncher.Linux.Frontend;
 
-internal sealed record GameOperationRequest(string Region, string Kind, string Account = "", string AreaName = "", bool AutoOtp = false,
+internal sealed record GameOperationRequest(string Region, string Kind, string Account = "", bool AutoOtp = false,
     bool SteamAccount = false, bool FreeTrial = false, bool EnableDalamud = false, bool NoPlugins = false);
 internal sealed record OperationIdentity(string OperationId);
 internal sealed record ChallengeReply(string OperationId, string ChallengeId, string Value);
@@ -16,7 +16,7 @@ internal sealed class FrontendOperations(string root, Func<GameOperationRequest,
     internal object Start(GameOperationRequest request)
     {
         EnsureIdle(); FrontendAccounts.Validate(request.Region);
-        if (request.Kind is not ("launch" or "game-update") || request.Account == null || request.AreaName == null || request.Account.Length > 256 || request.AreaName.Length > 256)
+        if (request.Kind is not ("launch" or "game-update") || request.Account == null || request.Account.Length > 256)
             throw new ArgumentException("Invalid game operation.");
         return Start(request.Region, async operation =>
         {
@@ -211,6 +211,7 @@ internal static class FrontendErrors
         {
             text.AppendLine($"Exception: {current.GetType().FullName}; HRESULT: 0x{current.HResult:X8}");
             if (current is System.ComponentModel.Win32Exception native) text.AppendLine($"Windows error code: {native.NativeErrorCode}");
+            if (current is PluginUpdateFailure plugin) text.AppendLine(plugin.Diagnostic);
             text.AppendLine(LogMessage(current));
             text.AppendLine(current.StackTrace);
         }

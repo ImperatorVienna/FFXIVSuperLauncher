@@ -62,6 +62,7 @@ internal sealed class FrontendPlugins(string root, PluginUpdates? updater = null
         if (LinuxSettings.Load(root).SelectedRegion != request.Region) throw new ArgumentException("The selected region has changed.");
         bool invalid = request.Kind switch
         {
+            "delete" => request.Revision == null || request.Plugins == null || request.Plugins.Length != 1,
             "apply" => request.Revision == null || request.States == null || request.States.Count is 0 or > 1000,
             "install-updates" => request.PlanId == null || request.Plugins == null || request.Plugins.Length is 0 or > 1000,
             "sync" => request.Source == null || request.Targets == null || request.Targets.Length is 0 or > 2 || request.Content == null,
@@ -69,8 +70,10 @@ internal sealed class FrontendPlugins(string root, PluginUpdates? updater = null
             "check-updates" or "dalamud-update" => false,
             _ => true
         };
-        if (request.Kind != "apply" && (request.States != null || request.Revision != null) ||
-            request.Kind != "install-updates" && (request.PlanId != null || request.Plugins != null) ||
+        if (request.Kind != "apply" && request.States != null ||
+            request.Kind is not ("apply" or "delete") && request.Revision != null ||
+            request.Kind != "install-updates" && request.PlanId != null ||
+            request.Kind is not ("install-updates" or "delete") && request.Plugins != null ||
             request.Kind != "sync" && (request.Content != null || request.Source != null || request.Targets != null)) invalid = true;
         if (request.Kind != "check-repository" && request.Url != null) invalid = true;
         if (invalid) throw new ArgumentException("Invalid plugin operation.");
@@ -87,12 +90,14 @@ internal sealed class FrontendPlugins(string root, PluginUpdates? updater = null
     {
         operations.EnsureIdle(); Validate(request);
         OfflinePluginList? displayed = null; PluginUpdatePlan? plan = null;
-        if (request.Kind == "apply")
+        if (request.Kind is "apply" or "delete")
         {
             if (!lists.TryGetValue(request.Region, out var cached) || cached.Revision != request.Revision)
                 throw new CredentialValidationException("Stale plugin list.", "插件列表已过期，请刷新后重试。");
             displayed = cached.List;
-            if (request.States!.Keys.Any(name => !displayed.Plugins.Any(p => p.InternalName == name && !p.ScheduledForDeletion)))
+            if (request.Kind == "delete" && !displayed.Plugins.Any(p => p.InternalName == request.Plugins![0]))
+                throw new ArgumentException("Unknown plugin.");
+            if (request.Kind == "apply" && request.States!.Keys.Any(name => !displayed.Plugins.Any(p => p.InternalName == name && !p.ScheduledForDeletion)))
                 throw new ArgumentException("Unknown or scheduled-for-deletion plugin.");
         }
         if (request.Kind == "install-updates")
@@ -123,6 +128,12 @@ internal sealed class FrontendPlugins(string root, PluginUpdates? updater = null
                             throw new IOException("The repository does not contain a valid plugin catalog.");
                         operation.SetResult(new { kind = "repository-checked", count = catalog.Count });
                         operation.Status($"Repository is accessible: {catalog.Count} plugins.");
+                        break;
+                    case "delete":
+                        OfflinePluginManager.Delete(root, request.Region, displayed!, request.Plugins![0], ensureIdle);
+                        lists.Remove(request.Region);
+                        operation.CommitResult(new { kind = "plugin-deleted" });
+                        operation.Status("Plugin deleted; plugin settings retained.");
                         break;
                     case "apply":
                         operation.Status("Applying plugin enablement states.");
@@ -157,6 +168,7 @@ internal sealed class FrontendPlugins(string root, PluginUpdates? updater = null
                         {
                             token.ThrowIfCancellationRequested();
                             var update = plan!.Updates.Single(p => p.Plugin.InternalName == name);
+                            operation.Status("Updating plugin: " + name + " (" + update.Version + ").");
                             await updates.InstallAsync(plan, update, ensureIdle, token);
                             operation.Status("Plugin updated: " + name);
                         }

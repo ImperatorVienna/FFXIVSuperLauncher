@@ -5,7 +5,7 @@
     <AssemblyName>FFXIVSuperLauncher</AssemblyName>
     <Product>FFXIV Super Launcher</Product>
     <ApplicationIcon>../../packaging/windows/launcher.ico</ApplicationIcon>
-    <Version>2.2.0</Version>
+    <Version>2.2.1</Version>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../XIVLauncher.Linux/Platforms/Windows/WindowsSessionHandoff.cs" Link="WindowsSessionHandoff.cs" />

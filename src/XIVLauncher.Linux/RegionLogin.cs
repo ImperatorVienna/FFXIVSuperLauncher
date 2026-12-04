@@ -1,4 +1,3 @@
-using XIVLauncher.Linux.ChinaTravel;
 using XIVLauncher.Common;
 using XIVLauncher.Common.Game;
 using XIVLauncher.Login.Channels;
@@ -7,13 +6,12 @@ using XIVLauncher.Login.Models;
 using XIVLauncher.Linux.Taiwan;
 namespace XIVLauncher.Linux;
 
-public sealed record RegionLoginContext(LinuxSettings Settings, LoginArea? Area, LoginArea[] Areas,
+public sealed record RegionLoginContext(LinuxSettings Settings,
     LoginRequest Request, string Password, Action<string> Status,
     Func<Func<string, CancellationToken, Task<string>>, CancellationToken, Task<string>> AuthenticateWithCaptcha,
-    Func<CancellationToken, Task<string>> RequestManualOtp, Func<CancellationToken, Task>? UpdateAfterLogin = null, Action<GameTravelSession>? RegisterTravelSession = null);
+    Func<CancellationToken, Task<string>> RequestManualOtp, Func<CancellationToken, Task>? UpdateAfterLogin = null);
 public interface IRegionLogin
 {
-    Task<LoginArea[]> AreasAsync(CancellationToken token);
     Task<string> AuthenticateAsync(RegionLoginContext context, CancellationToken token);
 }
 public static class RegionLogin
@@ -27,43 +25,30 @@ public static class RegionLogin
     };
     private sealed class ChinaLogin : IRegionLogin
     {
-        public async Task<LoginArea[]> AreasAsync(CancellationToken token) => (await LoginArea.Get().WaitAsync(token)).ToArray();
         public async Task<string> AuthenticateAsync(RegionLoginContext context, CancellationToken token)
         {
+            // CN endpoint discovery belongs to CN authentication, not the shared frontend contract.
+            using var discovery = CancellationTokenSource.CreateLinkedTokenSource(token);
+            discovery.CancelAfter(TimeSpan.FromSeconds(15));
+            LoginArea[] servers;
+            try { servers = await LoginArea.Get(discovery.Token); }
+            catch (OperationCanceledException ex) when (!token.IsCancellationRequested)
+            { throw new TimeoutException("CN server endpoint discovery timed out.", ex); }
+            var area = servers.FirstOrDefault(x => x.AreaName == "陆行鸟")
+                ?? throw new CredentialValidationException("The official server list does not contain the Chocobo login entry.", "官方服务器列表未包含陆行鸟登录入口，请稍后重试。");
             var result = await Task.Run(() => ChinaLoginSession.AuthenticateAsync(context.Settings, context.Request, context.Status, token), token);
             if (result.State != LoginState.Ok || result.OAuthLogin is not { } oauth) throw new IOException("登录未成功：" + result.State);
             token.ThrowIfCancellationRequested();
             if (string.IsNullOrEmpty(oauth.TGT) || string.IsNullOrEmpty(oauth.Guid)) throw new IOException("登录响应缺少会话票据。");
             if (context.UpdateAfterLogin != null) await context.UpdateAfterLogin(token);
             var sid = await new LoginChannelContext(context.Request.DeviceProfile).GetSessionIdAsync(oauth.TGT, oauth.Guid).WaitAsync(token);
-            var area = context.Area ?? throw new IOException("请选择大区。");
-            GameTravelSession? travelSession = null;
-            if (context.RegisterTravelSession != null)
-            {
-                var refresh = new XIVLauncher.Login.Workflow.LoginSessionRefreshContext
-                {
-                    RefreshGameSessionIdAsync = () => new LoginChannelContext(context.Request.DeviceProfile).GetSessionIdAsync(oauth.TGT, oauth.Guid),
-                    RefreshDcTravelSessionIdAsync = () => new LoginChannelContext(context.Request.DeviceProfile).GetDCTravelSessionIDAsync(oauth.TGT, oauth.Guid)
-                };
-                var authentication = new GameSessionAuthentication(context.Settings.Root,
-                    string.IsNullOrEmpty(oauth.InputUserID) ? context.Settings.Account : oauth.InputUserID,
-                    oauth.SndaID, context.Request.DeviceProfile, refresh);
-                travelSession = await GameTravelSession.CreateAsync(context.Settings.Root, authentication, context.Areas, name =>
-                {
-                    var settings = LinuxSettings.Load(context.Settings.Root);
-                    settings.RegionProfiles["ffxiv_cn"].AreaName = name;
-                    settings.Save();
-                });
-                context.RegisterTravelSession(travelSession);
-            }
-            return new Launcher().CreateGameStartRequest(sid, oauth.SndaID, travelSession?.Port ?? 0, area.AreaID, area.AreaLobby, area.AreaGM,
-                area.AreaConfigUpload, DcTravelerBridge.SerializeLobbyHosts(context.Areas), "",
+            return new Launcher().CreateGameStartRequest(sid, oauth.SndaID, area.AreaLobby, area.AreaGM,
+                area.AreaConfigUpload, "",
                 new DirectoryInfo(context.Settings.GamePath)).Arguments;
         }
     }
     private sealed class TraditionalChineseLogin : IRegionLogin
     {
-        public Task<LoginArea[]> AreasAsync(CancellationToken token) => Task.FromResult(Array.Empty<LoginArea>());
         public async Task<string> AuthenticateAsync(RegionLoginContext context, CancellationToken token)
         {
             var settings = context.Settings;

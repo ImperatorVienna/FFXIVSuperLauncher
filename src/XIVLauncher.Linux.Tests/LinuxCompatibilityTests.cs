@@ -147,15 +147,42 @@ public sealed class LinuxCompatibilityTests : IDisposable
         Assert.Contains("23", error.Message);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    public void CnLaunchRejectsMissingIdentityBeforeInvokingArgFixer(string identity)
+    {
+        Assert.Throws<ArgumentException>(() => new Launcher().CreateGameStartRequest("ticket", identity,
+            "lobby", "gm", "db", "", new DirectoryInfo(root)));
+    }
+
     [Fact]
-    public void GameRequestPreservesSoilCnArguments()
+    public void CnRequestWithoutAreaRetainsArgFixIdentityAndServerEndpoints()
     {
         Write("ffxiv/game/ffxiv_dx11.exe");
-        var request = new Launcher().CreateGameStartRequest("ticket", "snda", 0, "area", "lobby", "gm", "db",
-            "areas", "", new DirectoryInfo(Path.Combine(root, "ffxiv")));
+        var request = new Launcher().CreateGameStartRequest("ticket", "account-id", "lobby", "gm", "db",
+            "", new DirectoryInfo(Path.Combine(root, "ffxiv")));
+        Assert.DoesNotContain("AreaID", request.Arguments);
+        Assert.Contains("XL.SndaId=account-id", request.Arguments);
         Assert.Contains("DEV.TestSID=ticket", request.Arguments);
-        Assert.Contains("XL.SndaId=snda", request.Arguments);
-        Assert.Contains("XL.LobbyHosts=areas", request.Arguments);
+        Assert.Contains("Dev.LobbyHost01=lobby", request.Arguments);
+        Assert.Contains("Dev.GMServerHost=gm", request.Arguments);
+        Assert.Contains("Dev.SaveDataBankHost=db", request.Arguments);
+        Assert.DoesNotContain("XL.DcTraveler", request.Arguments);
+    }
+
+    [Fact]
+    public void GameRequestPreservesCnLoginWithoutRetiredPluginArguments()
+    {
+        Write("ffxiv/game/ffxiv_dx11.exe");
+        var request = new Launcher().CreateGameStartRequest("ticket", "account-id", "lobby", "gm", "db",
+            "", new DirectoryInfo(Path.Combine(root, "ffxiv")));
+        Assert.Contains("DEV.TestSID=ticket", request.Arguments);
+        Assert.DoesNotContain("AreaID", request.Arguments);
+        Assert.Contains("Dev.LobbyHost01=lobby", request.Arguments);
+        Assert.Contains("XL.SndaId=account-id", request.Arguments);
+        Assert.DoesNotContain("XL.LobbyHosts", request.Arguments);
+        Assert.DoesNotContain("XL.DcTraveler", request.Arguments);
         Assert.Equal(Path.Combine(root, "ffxiv/game"), request.WorkingDirectory);
     }
 

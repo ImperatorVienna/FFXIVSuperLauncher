@@ -94,7 +94,16 @@ window.createPluginPage = ({call,ready,region,start,cancel,operation,report}) =>
         const caption=node('span',p.name);caption.append(node('span',` · ${p.version}`,'muted'));label.append(check,caption);
         if(p.scheduledForDeletion)label.append(node('span',t('已标记删除'),'muted'));
         else if(p.enabled===null)label.append(node('span',t('由插件集合控制'),'muted'));
-        body.append(label);
+        const row=node('div','','row plugin-entry');
+        row.append(label,button('删除插件',()=>{
+          const revision=s.list.revision;
+          const d=openDialog('删除插件');
+          d.append(node('p',p.name),node('p',t('仅删除插件文件，保留插件设置。重新安装后可继续使用原设置。'),'muted'));
+          const actions=node('div','','row dialog-actions');
+          actions.append(button('删除插件',()=>run({kind:'delete',revision,plugins:[p.id]}),{primary:true}),button('取消',closeDialog));
+          d.append(actions);window.uiState.showDialog(d);
+        },{disabled:busy}));
+        body.append(row);
       }
     }
     const sync=node('div','','row plugin-actions');for(const [content,label] of Object.entries(labels).filter(([key])=>key!=='third-party-repositories'))sync.append(button(label,()=>chooseSync(content),{disabled:busy}));body.append(sync);

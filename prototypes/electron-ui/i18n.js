@@ -1,10 +1,10 @@
 'use strict';
 // Presentation only: no account values, option values or diagnostic log lines are translated.
 window.previewI18n = (() => {
-  const languages = {'简体中文':'zh-CN', '繁體中文':'zh-TW', '日本語':'ja', English:'en'};
-  const columns = {'zh-TW':0, ja:1, en:2};
+  const languages = {English:'en', Deutsch:'de', Français:'fr', '日本語':'ja', '简体中文':'zh-CN', '繁體中文':'zh-TW'};
+  const columns = {'zh-TW':0, ja:1, en:2, de:3, fr:4};
   const originals = new WeakMap();
-  let language = 'zh-CN';
+  let language = 'en';
   function t(source, parameters = {}) {
     const translation = window.previewStrings[source]?.[columns[language]] ?? source;
     return translation.replace(/\{(\w+)\}/g, (match, key) => parameters[key] ?? match);
@@ -37,7 +37,7 @@ window.previewI18n = (() => {
     document.title = t('FFXIV Super Launcher · 交互预览');
   }
   function set(name) {
-    language = languages[name] ?? 'zh-CN';
+    language = languages[name] ?? 'en';
     document.documentElement.lang = language;
   }
   return Object.freeze({t, apply, set, languages});

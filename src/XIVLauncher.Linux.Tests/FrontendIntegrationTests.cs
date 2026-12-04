@@ -124,23 +124,6 @@ public sealed class FrontendIntegrationTests : IDisposable
         await service.DisposeAsync();
         Assert.True(cleaned);Assert.Equal("cancelled",op.View().State);Assert.Null(op.View().Challenge);
     }
-    [Fact] public async Task SlowAreaLookupDoesNotBlockOtherRequestsAndIsCancelledOnEof()
-    {
-        var output=new StringWriter();
-        var input=new StringReader("""
-            {"id":"areas","method":"areas.list","params":{"region":"ffxiv_cn"}}
-            {"id":"settings","method":"snapshot","params":{}}
-            """);
-        var cleanup=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        await FrontendHost.RunAsync(root,input,output,fetchAreas:async(_,token)=>
-        {
-            try {await Task.Delay(Timeout.Infinite,token);return [];}
-            finally {cleanup.TrySetResult(token.IsCancellationRequested);}
-        });
-        var responses=output.ToString().Split('\n',StringSplitOptions.RemoveEmptyEntries).Select(x=>JsonDocument.Parse(x).RootElement.Clone()).ToArray();
-        Assert.Equal("settings",responses[0].GetProperty("id").GetString());
-        Assert.Equal("areas",responses[1].GetProperty("id").GetString());Assert.True(await cleanup.Task.WaitAsync(TimeSpan.FromSeconds(2)));
-    }
     private static async Task<FrontendChallenge> WaitForChallenge(FrontendOperation operation)
     {
         using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(2));

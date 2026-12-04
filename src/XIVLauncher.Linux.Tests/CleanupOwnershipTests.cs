@@ -5,14 +5,18 @@ namespace XIVLauncher.Linux.Tests;
 public sealed class CleanupOwnershipTests : IDisposable
 {
     private readonly string root=Path.Combine(Path.GetTempPath(),"cleanup-owner-"+Guid.NewGuid());
-    [Fact]
-    public async Task HostStartupCleansAbandonedTemporarySessionWithoutUiRequest()
+    [Theory]
+    [InlineData("travel.start")]
+    [InlineData("travel.close")]
+    [InlineData("game-auth.check")]
+    [InlineData("game-auth.start")]
+    public async Task RetiredTravelMethodsCannotBeInvoked(string method)
     {
-        var directory=Path.Combine(root,"ffxiv_cn","game-sessions");Directory.CreateDirectory(directory);
-        var old=Path.Combine(directory,"old.json.tmp");var recent=Path.Combine(directory,"recent.json.tmp");
-        File.WriteAllText(old,"partial");File.SetLastWriteTimeUtc(old,DateTime.UtcNow.AddMinutes(-10));File.WriteAllText(recent,"partial");
-        await FrontendHost.RunAsync(root,new StringReader(""),new StringWriter());
-        Assert.False(File.Exists(old));Assert.True(File.Exists(recent));
+        var input=System.Text.Json.JsonSerializer.Serialize(new {id="removed",method,@params=new {}});
+        var output=new StringWriter();
+        await FrontendHost.RunAsync(root,new StringReader(input),output);
+        using var result=System.Text.Json.JsonDocument.Parse(output.ToString());
+        Assert.Equal("unknown-method",result.RootElement.GetProperty("error").GetProperty("code").GetString());
     }
     [Fact]
     public void DeadOwnerMarkerIsRemovedButLiveAndUnknownOwnersAreProtected()

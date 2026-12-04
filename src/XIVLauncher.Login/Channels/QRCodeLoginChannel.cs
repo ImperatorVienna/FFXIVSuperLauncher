@@ -48,7 +48,6 @@ public sealed class QRCodeLoginChannel
         if (request.QuickLoginEnabled)
             (tgt, autoLoginSessionKey) = await context.AccountGroupLoginAsync(tgt!, sndaID!, AUTO_LOGIN_KEEP_DAYS, cancellationToken).ConfigureAwait(false);
 
-        context.BindLoginSessionRefresh(request.LoginSessionRefreshSink, tgt!, guid);
         return LoginChannelContext.BuildOkLoginResult(account!, sndaID!, null, request.QuickLoginEnabled ? autoLoginSessionKey : null, LoginType.QRCode, tgt, guid, request.DeviceProfile);
     }
 

@@ -93,11 +93,11 @@ const root=path.resolve(__dirname,'../..');
   await page.locator('#login-name').click();await page.waitForFunction(()=>window.keyboardRequests.length===1);assert.equal(await page.locator('.steam-keyboard-hint').count(),0);
   await tab(2);await page.waitForSelector('#register-steam');assert.match(await page.locator('nav [data-page="2"]').textContent(),/Steam and Proton/);
   await page.locator('#register-steam').check();await page.waitForFunction(()=>!document.querySelector('#register-steam').disabled);assert.equal(await page.evaluate(async()=>(await launcherBridge.readCompatibility()).result.registered),true);
-  for(const [language,label] of [['简体中文','Steam 和 Proton 设置'],['繁體中文','Steam 與 Proton 設定'],['日本語','Steam と Proton の設定'],['English','Steam and Proton settings']]){
+  for(const [language,label] of [['简体中文','Steam 和 Proton 设置'],['繁體中文','Steam 與 Proton 設定'],['日本語','Steam と Proton の設定'],['English','Steam and Proton settings'],['Deutsch','Steam- und Proton-Einstellungen'],['Français','Paramètres Steam et Proton']]){
     await tab(3);await page.locator('#ui-language').selectOption({label:language});await page.waitForFunction(()=>!document.querySelector('#ui-language').disabled);await tab(2);
     assert.equal((await page.locator('nav [data-page="2"]').textContent()).trim(),label);
   }
-  pass('Steam integration is immediate and the renamed tab is translated in all four languages');
+  pass('Steam integration is immediate and the renamed tab is translated in all six languages');
 
   await app.evaluate(async({BrowserWindow},root)=>{
     const require=globalThis.testRequire;
@@ -197,6 +197,50 @@ const root=path.resolve(__dirname,'../..');
   });
   pass('renderer clips verification geometry to its scroll parent while retaining full page size');
 
+  for(const platform of ['linux','windows'])for(const language of ['en','de','fr','ja','zh-CN','zh-TW']){
+    await open('?platform='+platform,`const read=launcherBridge.snapshot;launcherBridge.snapshot=async()=>{const value=await read();value.result.selectedRegion='ffxiv_cn';value.result.language=${JSON.stringify(language)};return value;};`);
+    await page.waitForSelector('[data-action="login"]');
+    assert.equal(await page.locator('[data-action="travel"],[data-action="recover-game-auth"],.travel-dialog').count(),0);
+    assert.equal(await page.locator('[data-action="login"]').isVisible(),true);
+    assert.equal(await page.locator('#china-area').count(),0);
+    assert.doesNotMatch(await page.locator('#log').textContent(), /\[ERROR\]|backend request failed/i);
+    assert.equal(await page.evaluate(async()=>(await launcherBridge.snapshot()).result.autoCheckUpdates),true);
+  }
+  await page.screenshot({path:'/tmp/ffxiv-cn-without-travel.png'});
+  pass('CN login has no area selection or travel controls on both platforms in all six languages');
+
+  for(const platform of ['linux','windows']){
+    await open('?platform='+platform);await tab(4);await page.waitForSelector('[data-plugin-id="Sample"]');
+    const entry=page.locator('.plugin-entry').filter({has:page.locator('[data-plugin-id="Sample"]')});
+    await entry.getByRole('button',{name:'Delete plugin',exact:true}).click();
+    await page.locator('dialog').getByRole('button',{name:'Cancel',exact:true}).click();
+    assert.equal(await page.locator('[data-plugin-id="Sample"]').count(),1);
+    await entry.getByRole('button',{name:'Delete plugin',exact:true}).click();
+    await page.locator('dialog').getByRole('button',{name:'Delete plugin',exact:true}).click();
+    await page.waitForFunction(()=>!document.querySelector('[data-plugin-id="Sample"]'));
+    assert.equal(await page.locator('[data-plugin-id="Conditional"]').count(),1);
+  }
+  pass('plugin deletion confirmation can cancel; completed deletion refreshes only the selected plugin list on both platforms');
+  for(const platform of ['linux','windows'])for(const language of ['de','fr']){
+    await open('?platform='+platform+'&setup=new');
+    assert.deepEqual(await page.locator('#setup-language option').evaluateAll(xs=>xs.map(x=>x.value)),['en','de','fr','ja','zh-CN','zh-TW']);
+    assert.equal(await page.locator('#setup-language').inputValue(),'en');
+    await select('#setup-language',language);await next();
+    assert.equal(await page.locator('#setup-clientLanguage').inputValue(),'1');assert.equal(await page.locator('#setup-cdkey').inputValue(),'NA');
+    await next();await page.locator('#setup-complete').click();await page.waitForFunction(()=>!document.querySelector('.setup-dialog'));
+    await page.setViewportSize({width:1024,height:768});
+    for(const index of [0,1,3,4,5,...(platform==='linux'?[2]:[])]){
+      await tab(index);await page.waitForTimeout(100);
+      assert.equal(await page.evaluate(()=>document.documentElement.lang),language);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow: '+platform+' '+language+' '+index);
+    }
+    await tab(3);assert.deepEqual(await page.locator('#ui-language option').allTextContents(),['English','Deutsch','Français','日本語','简体中文','繁體中文']);
+    const global=await page.evaluate(async()=>(await launcherBridge.snapshot()).result.regions.find(x=>x.id==='ffxiv'));
+    assert.equal(global.clientLanguage,1);assert.equal(global.cdKeyVersion,'NA');assert.equal(global.euShopLanguage,'en-gb');
+    if(process.env.UI_TEST_ARTIFACTS)await page.screenshot({path:path.join(path.resolve(process.env.UI_TEST_ARTIFACTS),platform+'-'+language+'.png')});
+    assert.doesNotMatch(await page.locator('#log').textContent(),/\[ERROR\]|backend request failed/i);
+  }
+  pass('German and French wizard, ordered shared menus, compact layouts and independent game language on both platforms');
   console.log('All Electron UI regressions passed.');
  }finally{if(app)await app.close();if(runtime)await runtime.cleanup();if(server)await new Promise(resolve=>server.close(resolve));await fs.rm(temp,{recursive:true,force:true});}
 })().catch(error=>{console.error(error);process.exitCode=1;});

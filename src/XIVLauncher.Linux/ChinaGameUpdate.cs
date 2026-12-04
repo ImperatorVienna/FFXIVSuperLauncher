@@ -25,11 +25,8 @@ internal static class ChinaGameUpdate
             var downloads = DownloadScope.Current;
             await installer.InstallAsync(check.UpdatePlan, game,
                 new DirectoryInfo(Path.Combine(root, "patches")), vcdiff, true,
-                TimeSpan.FromMilliseconds(250), new Progress<GamePatchProgress>(p =>
-                {
-                    if (p.IsByteProgress) downloads?.ReportTotal((long)p.Progress, (long)p.Total);
-                    if (!p.IsByteProgress) progress(p.PhaseText);
-                }), token);
+                TimeSpan.FromMilliseconds(250), new PatchProgress(progress,
+                    (received, total) => downloads?.ReportTotal(received, total)), token);
             success = true;
             progress("游戏更新完成。");
         }
@@ -41,4 +38,20 @@ internal static class ChinaGameUpdate
         }
     }
 
+    // InstallAsync joins its workers before returning. Inline delivery keeps their reports
+    // before completion; per-operation phase keys retain each package without per-file spam.
+    internal sealed class PatchProgress(Action<string> status, Action<long, long> bytes) : IProgress<GamePatchProgress>
+    {
+        private readonly object gate = new();
+        private readonly HashSet<string> reportedPhases = new(StringComparer.Ordinal);
+        public void Report(GamePatchProgress value)
+        {
+            lock (gate)
+            {
+                if (value.IsByteProgress) bytes((long)value.Progress, (long)value.Total);
+                else if (!string.IsNullOrWhiteSpace(value.PhaseText) && reportedPhases.Add(value.PhaseText))
+                    status(value.PhaseText);
+            }
+        }
+    }
 }

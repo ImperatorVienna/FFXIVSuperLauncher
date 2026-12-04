@@ -3,7 +3,6 @@ using System.Text;
 using System.Text.RegularExpressions;
 using XIVLauncher.Common.Encryption;
 using XIVLauncher.Common.Util;
-using XIVLauncher.Login.Models;
 namespace XIVLauncher.Linux.Global;
 
 public sealed record GlobalSession(string Id, int Region, int Expansion);
@@ -11,7 +10,6 @@ public sealed record GlobalSession(string Id, int Region, int Expansion);
 // Wire fields and callback indices follow xl/Common/Game/Launcher.cs; no response bodies or tokens in logs.
 public sealed class GlobalLogin(HttpClient client) : IRegionLogin
 {
-    public Task<LoginArea[]> AreasAsync(CancellationToken token) => Task.FromResult(Array.Empty<LoginArea>());
     public async Task<string> AuthenticateAsync(RegionLoginContext context, CancellationToken token)
     {
         var settings = context.Settings;

@@ -293,7 +293,10 @@ src/XIVLauncher.Core/build
 # ApkalluCaller (Rust) build output staged into XL Resources
 src/XIVLauncher/Resources/version.dll
 
-docs/
+/docs/*
+!/docs/releases/
+/docs/releases/*
+!/docs/releases/2.2.1.*.md
 .claude/
 .wrangler/
 .reasonix

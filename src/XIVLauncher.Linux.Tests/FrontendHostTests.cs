@@ -42,7 +42,7 @@ public sealed class FrontendHostTests : IDisposable
     }
 
     [Theory]
-    [InlineData("{\"language\":\"fr\",\"region\":\"ffxiv\"}")]
+    [InlineData("{\"language\":\"es\",\"region\":\"ffxiv\"}")]
     [InlineData("{\"language\":\"ja\",\"region\":\"../../wrong\"}")]
     [InlineData("{\"password\":\"do-not-echo\"}")]
     [InlineData("{}")]
@@ -53,6 +53,19 @@ public sealed class FrontendHostTests : IDisposable
         Assert.Equal("invalid-request",results[0].GetProperty("error").GetProperty("code").GetString());
         Assert.DoesNotContain("do-not-echo",results[0].ToString());
         Assert.True(results[1].TryGetProperty("result",out _));Assert.False(Directory.Exists(root));
+    }
+
+    [Theory]
+    [InlineData("de")]
+    [InlineData("fr")]
+    public async Task InterfaceLanguageDoesNotChangeClientOrWebPreferences(string language)
+    {
+        var settings=LinuxSettings.Load(root);settings.SelectedRegion="ffxiv";settings.Save();
+        var regionFile=Path.Combine(root,"ffxiv","settings.json");var before=File.ReadAllBytes(regionFile);
+        var response=await Requests("{\"id\":\"1\",\"method\":\"preferences.update\",\"params\":{\"language\":\""+language+"\"}}");
+        Assert.False(response[0].TryGetProperty("error",out _));
+        Assert.Equal(language,LinuxSettings.Load(root).Language);
+        Assert.Equal(before,File.ReadAllBytes(regionFile));
     }
 
     [Fact] public async Task MalformedInputAndUnknownMethodDoNotTerminateHost()

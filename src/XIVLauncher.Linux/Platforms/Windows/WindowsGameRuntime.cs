@@ -106,7 +106,7 @@ internal sealed class WindowsGameRuntime : IGameRuntime
             }
         }
         if (game.HasExited) throw new IOException("The game exited immediately after launch.");
-        status("Game started. Waiting for the game process to exit.");
+        status("Game process started successfully.");
     }
     public bool IsGameRunning => game != null && !game.HasExited;
     public bool ObserveGame() => IsGameRunning;

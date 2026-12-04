@@ -7,6 +7,7 @@
 <p align="center">Your launcher’s UI looks <strong>far worse</strong> than the official one?</p>
 <p align="center">A plugin update crashes the game, forcing you to <strong>disable every plugin</strong> just to log in, then re-enable the others one by one?</p>
 <p align="center">……</p>
+
 <p align="center"><strong>Download FFXIV Super Launcher and tackle all of these problems in one place!</strong></p>
 <p align="center"><a href="https://github.com/ImperatorVienna/FFXIVSuperLauncher/releases"><strong>Download FFXIV Super Launcher →</strong></a></p>
 
@@ -14,15 +15,13 @@
   <img src="src/XIVLauncher.Linux/Resources/icon.png" width="128" height="128" alt="FFXIV Super Launcher icon">
 </p>
 
-<p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <strong>English</strong>
-</p>
+<p align="center"><strong>English</strong> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a></p>
 
 # FFXIV Super Launcher
 
-## Version 2.2.0
+## Version 2.2.1
 
-Windows x64 and Linux x86_64 are now released together. Version 2.2.0 adds native Windows launching and desktop shortcuts, improves Dalamud update recovery and China QR login, and refines the interface. See the [2.2.0 release notes](docs/releases/2.2.0.en.md).
+Adds German and French interface languages and removes China cross-data-center travel, its plugin communication, and the China data-center selector. See the [release notes](docs/releases/2.2.1.en.md). Windows x64 and Linux x86_64 are released together.
 
 A community launcher for FINAL FANTASY XIV (FFXIV) on **Windows and Linux**, supporting the **China, Traditional Chinese, and Global** clients. Windows launches the game natively; Linux uses an installed Proton.
 
@@ -42,9 +41,8 @@ The built-in browser is shared by official pages and web verification and is ind
 - **Dalamud and plugins**: optionally enable Dalamud; manage plugin enablement states and check for Dalamud and plugin updates without entering the game.
 - **Cross-region synchronization**: use “Sync third-party repositories”, “Sync installed plugins”, and “Sync plugin settings” to synchronize each category after selecting the source and destination game regions. Repository synchronization replaces only the repository list and enablement states, always preserving the destination main repository, preset repository switch, and other Dalamud settings. Original data is backed up.
 - **Steam integration**: both platforms support Global (Steam Version) account authentication with Steam running. Linux additionally offers Steam compatibility-tool registration, Steam-launch fullscreen and the Steam virtual keyboard; Windows does not display these Linux-specific settings.
-- **Interface and announcements**: the Electron graphical interface supports 简体中文, 繁體中文, 日本語, and English, with instant switching and no restart required; it displays official events and announcements for the corresponding game region and provides links to the official game website, server status, and other official pages.
+- **Interface and announcements**: the Electron graphical interface supports English, Deutsch, Français, 日本語, 简体中文, and 繁體中文, with instant switching and no restart required; it displays official events and announcements for the corresponding game region and provides links to the official game website, server status, and other official pages.
 - **Third-party plugin repositories**: add, edit, enable/disable, delete repositories, or check their connections on the right of plugin management; China region plugin updates also recognize enabled preset repositories.
-- **China cross-data-center travel**: submit travel requests, query history, and return to the original data center, with an option to launch the game upon completion. Supports in-game travel and authorization recovery through DCTravelerX ([Dalamud-DailyRoutines/DCTraveler](https://github.com/Dalamud-DailyRoutines/DCTraveler)).
 - **Storage cleanup**: clear download caches, logs, and built-in browser caches from About; startup reclaims session records confirmed to be stale.
 
 Before using a third-party launcher, Dalamud, or plugins, read the game's applicable terms of service and assess the risks yourself. Dalamud is disabled by default; this project does not guarantee account safety or plugin availability.
@@ -77,7 +75,7 @@ Download the Linux AppImage from [Releases](https://github.com/ImperatorVienna/F
 
 ### Windows ZIP
 
-Download and fully extract `FFXIVSuperLauncher-2.2.0-win-x64.zip`. Keep the `FFXIV Super Launcher` folder in a writable location and run `FFXIVSuperLauncher.exe`. Do not run it from inside the ZIP or move the EXE without the other files. .NET and Electron are included.
+Download and fully extract `FFXIVSuperLauncher-2.2.1-win-x64.zip`. Keep the `FFXIV Super Launcher` folder in a writable location and run `FFXIVSuperLauncher.exe`. Do not run it from inside the ZIP or move the EXE without the other files. .NET and Electron are included.
 
 The launcher refreshes its fixed launch scripts and desktop shortcut, including the icon. After moving or renaming the launcher, run the EXE directly once to refresh its path. No Start-menu registration is performed. Windows initial setup skips Steam / Proton discovery. Steam authentication still requires the Steam client to be running; a Steam installation path is not required for that authentication.
 
@@ -93,7 +91,7 @@ In “Login credential management”, use “Add account” to enter credentials
 
 On the “Language and region” page:
 
-- **Launcher interface language**: the selection is saved immediately and applied to every page without restarting the launcher.
+- **Launcher interface language**: the menu order is English, Deutsch, Français, 日本語, 简体中文, 繁體中文, with English as the first-run default. Changes are saved immediately and do not change the game client language or web preferences.
 - **Global client language**: shown only when Global is selected, with 日本語, English, Français, and Deutsch available. The selection is saved immediately and takes effect on the next game launch; changes are blocked while the game is running, and switching to another game region does not clear the selection.
 - **Account CDKey version**: choose JP, NA, or EU according to the account's actual license; the default is NA. This setting selects the corresponding official website, store, Mog Station, and event announcement sources; it does not change the account's license.
 - **Preferred language for the official website and store**: shown only when the CDKey version is EU, with English(UK), Français, and Deutsch available. It selects the corresponding language for the official website, store, and announcements. Changes to these web preferences are saved automatically and are independent of the client language.
@@ -155,13 +153,9 @@ Changes to plugins, repositories, client language, client paths, and the compati
 
 Before synchronizing plugins between game regions, check compatibility with the destination's Dalamud API and plugin versions. Synchronization overwrites the selected destinations' data. For now, do not directly mix Traditional Chinese plugin DLLs with versions from the other game regions.
 
-## In-game cross-data-center travel in China
+## Game lifetime
 
-Windows and Linux provide platform-specific launcher communication for **DCTravelerX** ([Dalamud-DailyRoutines/DCTraveler](https://github.com/Dalamud-DailyRoutines/DCTraveler)). Enable China Dalamud, install a compatible version of DCTravelerX, and launch the game through this launcher to use in-game cross-data-center travel. This does not guarantee compatibility with ottercorp's DcTraveler or other plugins.
-
-The frontend can close after the game starts while the backend maintains the game session, travel authorization, and Steam status. Do not terminate that backend process manually. Open the launcher again to access the frontend.
-
-When travel authorization expires, the backend first tries the saved quick-login credentials. If QR verification is still required, open the launcher or use “Reauthorize in-game DC travel” below the travel button, then scan with the **account currently in the game**. You do not need to exit the game. After recovery, retry travel in the game; the launcher does not automatically resubmit requests with uncertain results. Cancellation, failure, or timeout ends the scan attempt; the backend waits at most five minutes.
+CN cross-data-center travel and DCTravelerX communication have been removed. CN login resolves server addresses from the Chocobo entry of the official list, sends no AreaID, and no longer saves a per-account data-center choice. Existing choice fields are ignored. After game launch, the Electron frontend exits. Linux retains a background supervisor to keep the runtime mount available; launching through Steam also retains game-status tracking. Windows desktop launches exit the backend after the game is confirmed running.
 
 ## Storage cleanup
 

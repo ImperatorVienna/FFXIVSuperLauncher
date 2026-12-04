@@ -12,23 +12,21 @@ public partial class Launcher
     (
         string        sessionID,
         string        sndaID,
-        int           dcTravelPort,
-        string        areaID,
         string        lobbyHost,
         string        gmHost,
         string        dbHost,
-        string        areasInfo,
         string        additionalArguments,
         DirectoryInfo gamePath
     )
     {
+        if (string.IsNullOrWhiteSpace(sndaID)) throw new ArgumentException("CN launch requires an account identifier.", nameof(sndaID));
+        // Soil ArgFixer requires both TestSID and XL.SndaId, independently of DC travel.
         Log.Information("[Launcher] 启动游戏 (参数: {AdditionalArguments})", additionalArguments);
 
         var exePath     = Path.Combine(gamePath.FullName, "game", "ffxiv_dx11.exe");
 
         var argumentBuilder = new ArgumentBuilder()
                               .Append("-AppID",                     SdoInfos.APP_ID)
-                              .Append("-AreaID",                    areaID)
                               .Append("Dev.LobbyHost01",            lobbyHost)
                               .Append("Dev.LobbyPort01",            "54994")
                               .Append("Dev.GMServerHost",           gmHost)
@@ -36,9 +34,7 @@ public partial class Launcher
                               .Append("resetConfig",                "0")
                               .Append("DEV.MaxEntitledExpansionID", "1")
                               .Append("DEV.TestSID",                sessionID)
-                              .Append("XL.SndaId",                  sndaID)
-                              .Append("XL.LobbyHosts",              areasInfo)
-                              .Append("XL.DcTraveler",              $"{dcTravelPort}");
+                              .Append("XL.SndaId",                  sndaID);
 
         if (!string.IsNullOrEmpty(additionalArguments))
         {

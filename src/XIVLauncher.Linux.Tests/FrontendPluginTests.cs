@@ -30,6 +30,19 @@ public sealed class FrontendPluginTests : IDisposable
         using var stop=new CancellationTokenSource(TimeSpan.FromSeconds(5));
         while(true){var view=operations.Poll(new(id));if(view.State is not ("running" or "cancelling"))return view;await Task.Delay(5,stop.Token);}
     }
+    [Fact] public async Task DeleteUsesRevisionAndGameGuardThenRefreshesTheList()
+    {
+        Settings();var directory=Plugin();var blocked=true;
+        var service=new FrontendPlugins(root,ensureIdle:()=>{if(blocked)throw new IOException("running");});
+        await using var operations=new FrontendOperations(root);
+        var list=service.Read(Region);
+        Assert.Throws<CredentialValidationException>(()=>service.Start(new(Region,"delete",Revision:"stale",Plugins:["Example"]),operations));
+        var result=await Wait(operations,service.Start(new(Region,"delete",Revision:list.Revision,Plugins:["Example"]),operations));
+        Assert.Equal("failed",result.State);Assert.True(Directory.Exists(directory));
+        blocked=false;
+        result=await Wait(operations,service.Start(new(Region,"delete",Revision:list.Revision,Plugins:["Example"]),operations));
+        Assert.Equal("completed",result.State);Assert.False(Directory.Exists(directory));Assert.Empty(service.Read(Region).Plugins);
+    }
     [Fact] public async Task ReadRefreshAndApplyUseSharedStoreWithPrivateSnapshotAndBackups()
     {
         Settings();Plugin();Plugin("ffxiv_tc");var malformed=Plugin(name:"Broken");File.WriteAllText(Path.Combine(malformed,"Broken.json"),"invalid");

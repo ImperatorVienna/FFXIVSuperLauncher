@@ -34,8 +34,9 @@ shutil.copytree(repo/'frontend/platforms',bundle/'frontend/platforms')
 ui=bundle/'prototypes/electron-ui';shutil.copytree(repo/'prototypes/electron-ui',ui,ignore=shutil.ignore_patterns('README.md'))
 html=(ui/'index.html').read_text().replace('../../src/XIVLauncher.Linux/Resources/icon.png','../../icon.png').replace('FFXIV Super Launcher · 交互预览','FFXIV Super Launcher');(ui/'index.html').write_text(html)
 (bundle/'frontend-package.json').write_text(json.dumps({'version':a.version,'frontend':'electron','protocol':5})+'\n')
-for name in ['README.md','README.zh-CN.md','README.zh-TW.md','README.ja.md','LINUX.en.md','LINUX.zh-CN.md','LINUX.zh-TW.md','LICENSE']:
+for name in ['README.md','README.de.md','README.fr.md','README.zh-CN.md','README.zh-TW.md','README.ja.md','LINUX.en.md','LINUX.zh-CN.md','LINUX.zh-TW.md','LICENSE']:
     shutil.copy2(repo/name,bundle/name)
+shutil.copytree(repo/'docs/releases',bundle/'docs/releases',ignore=shutil.ignore_patterns('*-preparation.*'))
 shutil.copy2(repo/'src/native/xdelta3/LICENSE',bundle/'Tools/LICENSE.xdelta3')
 shutil.copy2(repo/'packaging/linux/xivlauncher-super.desktop',bundle/'xivlauncher-super.desktop')
 (bundle/'Tools/xdelta3').chmod(0o755)

@@ -1,6 +1,5 @@
 using XIVLauncher.Account.DeviceProfiles;
 using XIVLauncher.Login.Models;
-using XIVLauncher.Login.Workflow;
 
 namespace XIVLauncher.Login.Client;
 
@@ -14,7 +13,6 @@ public sealed class LoginRequest
     public Action<byte[]>?                        ShowQRCode                   { get; init; }
     public Action<string>?                        ShowLoginMessage             { get; init; }
     public Action<string>?                        ShowVerificationCode         { get; init; }
-    public ILoginSessionRefreshSink?              LoginSessionRefreshSink      { get; init; }
 
     public static LoginRequest Create
     (
@@ -22,7 +20,6 @@ public sealed class LoginRequest
         string                                 secret,
         bool                                   quickLoginEnabled,
         DeviceProfileSnapshot                  deviceProfile,
-        ILoginSessionRefreshSink?              loginSessionRefreshSink,
         CancellationTokenSource?               loginCancellationTokenSource,
         Action<byte[]>?                        showQRCode,
         Action<string>?                        showLoginMessage,
@@ -34,7 +31,6 @@ public sealed class LoginRequest
             Secret                       = secret,
             QuickLoginEnabled            = quickLoginEnabled,
             DeviceProfile                = deviceProfile,
-            LoginSessionRefreshSink      = loginSessionRefreshSink,
             LoginCancellationTokenSource = loginCancellationTokenSource,
             ShowQRCode                   = showQRCode,
             ShowLoginMessage             = showLoginMessage,
