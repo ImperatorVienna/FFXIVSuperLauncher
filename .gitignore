@@ -307,3 +307,5 @@ __pycache__/
 /research/
 /outputs/
 /experiments/
+
+!/docs/releases/2.2.2.*.md

@@ -24,4 +24,24 @@ function observeContentSize(window){
   window.once('closed',()=>{window.removeListener('resize',update);contents.removeListener('did-finish-load',update);});
   update();
 }
-module.exports={contentZoom,observeContentSize,bindExitKeys};
+function bindWindowFrame(window,ipcMain,checkSender){
+  const state=()=>({maximized:window.isMaximized(),fullscreen:window.isFullScreen()});
+  const notify=()=>window.webContents.send('frame:state',state());
+  for(const name of ['maximize','unmaximize','enter-full-screen','leave-full-screen'])window.on(name,notify);
+  ipcMain.handle('frame:control',(event,action)=>{
+    checkSender(event);
+    switch(action){
+      case 'state':return state();
+      case 'minimize':window.minimize();break;
+      case 'toggle':
+        if(!window.isFullScreen()){
+          if(window.isMaximized())window.unmaximize();else window.maximize();
+        }
+        break;
+      case 'close':window.close();break;
+      default:throw new Error('Invalid window control');
+    }
+  });
+  window.once('closed',()=>ipcMain.removeHandler('frame:control'));
+}
+module.exports={bindWindowFrame,contentZoom,observeContentSize,bindExitKeys};

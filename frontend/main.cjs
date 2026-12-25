@@ -2,7 +2,7 @@
 const { app, BrowserWindow, WebContentsView, View, ipcMain, Menu, session, dialog, screen } = require('electron');
 const path = require('node:path');
 const {mkdirSync,existsSync,appendFileSync} = require('node:fs');
-const {observeContentSize,bindExitKeys}=require('./window-ui.cjs');
+const {observeContentSize,bindExitKeys,bindWindowFrame}=require('./window-ui.cjs');
 const {restoreBounds,observePlacement} = require('./window-state.cjs');
 const {publishSession,waitForPrimary} = require('./steam-session.cjs');
 const {createCaptchaView}=require('./captcha-view.cjs');
@@ -138,9 +138,10 @@ else {
     });
     const bounds=restoreBounds(startup.windowPlacement,[screen.getPrimaryDisplay().workArea,...screen.getAllDisplays().map(d=>d.workArea)]);
     window = new BrowserWindow({...bounds,minWidth:Math.min(860,bounds.width),minHeight:Math.min(680,bounds.height),
-      title:'FFXIV Super Launcher',
+      frame:false,roundedCorners:false,hasShadow:false,backgroundColor:'#181b1d',title:'FFXIV Super Launcher',
       icon:path.join(repository,packaged?'icon.png':'src/XIVLauncher.Linux/Resources/icon.png'),
       webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,backgroundThrottling:true}});
+    bindWindowFrame(window,ipcMain,checkSender);
     observeContentSize(window);
     bindExitKeys(window.webContents,()=>app.quit());
     verification=createCaptchaView({window,backend,WebContentsView,View,session,onQuit:()=>app.quit()});

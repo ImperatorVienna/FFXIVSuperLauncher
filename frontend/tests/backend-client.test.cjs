@@ -84,7 +84,11 @@ test('broken input pipe does not leak a pending timer or keep the host alive',as
 
 test('preload exposes only named operations and never raw IPC',async()=>{
   let exposed;const calls=[];
-  const electron={contextBridge:{exposeInMainWorld:(name,value)=>{assert.equal(name,'launcherBridge');exposed=value;}},
+  const electron={contextBridge:{exposeInMainWorld:(name,value)=>{if(name==='windowFrame'){
+      assert.deepEqual(Object.keys(value).sort(),['control','observe']);
+      return;
+    }
+    assert.equal(name,'launcherBridge');exposed=value;}},
     ipcRenderer:{invoke:(...args)=>{calls.push(args);return Promise.resolve('ok');}}};
   const code=await readFile(path.join(__dirname,'../preload.cjs'),'utf8');
   vm.runInNewContext(code,{require:name=>{assert.equal(name,'electron');return electron;}});

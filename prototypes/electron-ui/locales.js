@@ -1,5 +1,8 @@
 // Translation columns: Traditional Chinese, Japanese, English, German, French.
 window.previewStrings = {
+  "最小化": ["最小化","最小化","Minimize","Minimieren","Réduire"],
+  "最大化": ["最大化","最大化","Maximize","Maximieren","Agrandir"],
+  "还原窗口": ["還原視窗","元のサイズに戻す","Restore","Wiederherstellen","Restaurer"],
   "删除插件": [
     "刪除外掛",
     "プラグインを削除",

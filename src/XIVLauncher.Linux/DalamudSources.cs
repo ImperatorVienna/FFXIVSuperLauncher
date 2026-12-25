@@ -35,10 +35,12 @@ public static class DalamudSources
     }
     private sealed class SoilSource : IDalamudSource
     {
+        // Follow Soil RuntimeInfos.RUNTIME_VERSION when updating the CN adapter.
+        private const string RuntimeVersion = "10.0.1";
+
         public async Task<DalamudDistribution> ResolveAsync(HttpClient client, CancellationToken token)
         {
             var version = (await client.GetStringAsync(Links.DALAMUD_DISTRIBUTE_R2_VERSION_URL, token)).Trim(); ValidateVersion(version);
-            var runtime = (await client.GetStringAsync(Links.DALAMUD_RUNTIME_INFO_URL, token)).Trim(); ValidateVersion(runtime);
             var assetVersion = int.Parse((await client.GetStringAsync(Links.DALAMUD_ASSET_DISTRIBUTE_R2_VERSION_URL, token)).Trim());
             var assetBase = $"{Links.DALAMUD_ASSET_DISTRIBUTE_R2_BASE_URL}/{assetVersion}";
             using var manifest = JsonDocument.Parse(await client.GetStringAsync(assetBase + "/assetCN.json", token));
@@ -48,7 +50,7 @@ public static class DalamudSources
                 return new DalamudAsset(file, assetBase + "/files/" + file, a.GetProperty("Hash").GetString());
             }).ToArray();
             var release = Links.DALAMUD_DISTRIBUTE_R2_BASE_URL + "/" + version;
-            return new(version, release + "/latest.7z", release + "/hashes.json", runtime, assetVersion, assets, null, true);
+            return new(version, release + "/latest.7z", release + "/hashes.json", RuntimeVersion, assetVersion, assets, null, true);
         }
     }
     private sealed class TaiwanSource : IDalamudSource

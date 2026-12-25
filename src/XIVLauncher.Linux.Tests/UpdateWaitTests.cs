@@ -28,11 +28,18 @@ public sealed class UpdateWaitTests
         var result = await UpdateWait.RunAsync(_ => { calls++; return work.Task; }, (_, _) => { work.SetResult(7); return Task.FromResult("retry"); }, _ => {}, default, TimeSpan.FromMilliseconds(10));
         Assert.Equal(1, calls); Assert.Equal(7, result.Value);
     }
+    [Fact] public async Task FailedRequestOffersLocalWithoutWaiting()
+    {
+        var result = await UpdateWait.RunAsync(_ => Task.FromException<int>(new HttpRequestException("DNS")),
+            (reason, _) => { Assert.Equal(UpdateWait.Reason.NetworkFailure, reason); return Task.FromResult("local"); },
+            _ => {}, default);
+        Assert.Equal("local", result.Choice);
+    }
     [Fact] public async Task TimeoutRetryStartsAnotherAttempt()
     {
         var calls = 0;
         var result = await UpdateWait.RunAsync(_ => ++calls == 1 ? Task.FromException<int>(new TimeoutException()) : Task.FromResult(9),
-            (timeout, _) => { Assert.True(timeout); return Task.FromResult("retry"); }, _ => {}, default);
+            (timeout, _) => { Assert.Equal(UpdateWait.Reason.Timeout, timeout); return Task.FromResult("retry"); }, _ => {}, default);
         Assert.Equal(2, calls); Assert.Equal(9, result.Value);
     }
     [Fact] public async Task UserCancellationDrainsWritesWithoutFallback()

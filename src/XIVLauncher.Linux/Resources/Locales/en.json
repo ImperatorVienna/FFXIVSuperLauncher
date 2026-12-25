@@ -20,6 +20,7 @@
   "密码": "Password",
   "2FA 密钥": "2FA secret",
   "当前账号没有可用密码，请到“登录凭据管理”选项卡保存账号密码。": "No password is available for the current account. Save the account password in the Login credential management tab.",
+  "Dalamud 更新请求失败。是否跳过本次更新？使用本地版本不能保证与当前游戏兼容。": "The Dalamud update request failed. Skip this update? The local version may be incompatible with the current game.",
   "Dalamud 更新连接超时。是否跳过本次更新？使用本地版本不能保证与当前游戏兼容。": "The Dalamud update connection timed out. Skip this update? Compatibility between the local version and the current game cannot be guaranteed.",
   "当前国际区 Dalamud 尚不支持已安装的客户端版本。可取消“启用 Dalamud”后重新启动，或等待上游更新。": "The current Dalamud for Global does not yet support the installed client version. Disable Dalamud and launch again, or wait for an upstream update.",
   "角色": "Character",

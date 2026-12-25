@@ -19,9 +19,9 @@
 
 # FFXIV Super Launcher
 
-## バージョン 2.2.1
+## バージョン 2.2.2
 
-ドイツ語とフランス語の表示言語を追加し、中国版のデータセンター間移動、関連プラグイン通信、データセンター選択を削除しました。[リリースノート](docs/releases/2.2.1.ja.md)をご覧ください。Windows x64 と Linux x86_64 を同時にリリースします。
+中国版でログイン後にゲームが起動しない問題を修正しました。Dalamud は .NET 10.0.1 を使用し、廃止されたランタイムのバージョン確認先には接続しません。 [リリースノート](docs/releases/2.2.2.ja.md)をご覧ください。Windows x64 と Linux x86_64 を同時にリリースします。
 
 **Windows と Linux** に対応するコミュニティ製 FINAL FANTASY XIV（FFXIV）ランチャーです。**中国版、繁体字中国語版、グローバル版**クライアントに対応します。Windows ではネイティブに、Linux ではインストール済みの Proton を使ってゲームを起動します。
 
@@ -75,7 +75,7 @@
 
 ### Windows ZIP
 
-`FFXIVSuperLauncher-2.2.1-win-x64.zip` を完全に展開し、`FFXIV Super Launcher` フォルダーを書き込み可能な場所に置いて `FFXIVSuperLauncher.exe` を起動してください。ZIP 内から直接実行したり、EXE だけを移動したりしないでください。.NET と Electron は同梱されています。
+`FFXIVSuperLauncher-2.2.2-win-x64.zip` を完全に展開し、`FFXIV Super Launcher` フォルダーを書き込み可能な場所に置いて `FFXIVSuperLauncher.exe` を起動してください。ZIP 内から直接実行したり、EXE だけを移動したりしないでください。.NET と Electron は同梱されています。
 
 ランチャーは固定の起動スクリプトとアイコン付きデスクトップショートカットを更新します。移動や名前変更の後は EXE を直接一度起動してパスを更新してください。スタートメニューへの登録は行いません。Windows の初回設定では Steam / Proton のパス検索を省略します。Steam 認証には起動中の Steam が必要ですが、認証のためにインストールパスを入力する必要はありません。
 

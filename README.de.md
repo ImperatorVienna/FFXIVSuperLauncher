@@ -17,9 +17,9 @@
 
 # FFXIV Super Launcher
 
-## Version 2.2.1
+## Version 2.2.2
 
-Neu sind eine deutsche und französische Oberfläche. Die regionsübergreifende Reise innerhalb der chinesischen Spielversion, ihre Plugin-Kommunikation und die Auswahl des chinesischen Datenzentrums wurden entfernt. Siehe die [Versionshinweise](docs/releases/2.2.1.de.md). Windows x64 und Linux x86_64 werden gemeinsam veröffentlicht.
+Ein Startfehler nach der Anmeldung bei der chinesischen Version wurde behoben. Dalamud verwendet jetzt .NET 10.0.1 und fragt den stillgelegten Versionsdienst nicht mehr ab. [Versionshinweise](docs/releases/2.2.2.de.md). Windows x64 und Linux x86_64 werden gemeinsam veröffentlicht.
 
 Ein Community-Launcher für FINAL FANTASY XIV (FFXIV) unter **Windows und Linux**, der die **chinesische, traditionell chinesische und globale Spielversion** unterstützt. Windows startet das Spiel nativ; Linux verwendet ein installiertes Proton.
 
@@ -70,7 +70,7 @@ Laden Sie die AppImage unter [Releases](https://github.com/ImperatorVienna/FFXIV
 
 ### Windows-ZIP
 
-Entpacken Sie `FFXIVSuperLauncher-2.2.1-win-x64.zip` vollständig. Legen Sie den Ordner `FFXIV Super Launcher` an einem beschreibbaren Ort ab und starten Sie `FFXIVSuperLauncher.exe`. Nicht direkt aus der ZIP ausführen und die EXE nicht allein verschieben. .NET und Electron sind enthalten.
+Entpacken Sie `FFXIVSuperLauncher-2.2.2-win-x64.zip` vollständig. Legen Sie den Ordner `FFXIV Super Launcher` an einem beschreibbaren Ort ab und starten Sie `FFXIVSuperLauncher.exe`. Nicht direkt aus der ZIP ausführen und die EXE nicht allein verschieben. .NET und Electron sind enthalten.
 
 Der Launcher aktualisiert seine festen Startskripte und die Desktopverknüpfung einschließlich Symbol. Nach Verschieben oder Umbenennen starten Sie die EXE einmal direkt, um den Pfad zu aktualisieren. Es wird kein Startmenüeintrag registriert. Die Windows-Ersteinrichtung überspringt Steam-/Proton-Pfade. Steam-Authentifizierung benötigt einen laufenden Steam-Client, aber keine Angabe seines Installationspfades.
 

@@ -17,9 +17,9 @@
 
 # FFXIV Super Launcher
 
-## Version 2.2.1
+## Version 2.2.2
 
-Ajout d’une interface allemande et française. Suppression du voyage entre centres de données de la version chinoise, de la communication associée avec le plugin et de la sélection du centre de données chinois. Consultez les [notes de version](docs/releases/2.2.1.fr.md). Windows x64 et Linux x86_64 sont publiés ensemble.
+Correction d’un problème empêchant le jeu de démarrer après la connexion à la version chinoise. Dalamud utilise désormais .NET 10.0.1 sans interroger le service de version désactivé. [notes de version](docs/releases/2.2.2.fr.md). Windows x64 et Linux x86_64 sont publiés ensemble.
 
 Un lanceur communautaire pour FINAL FANTASY XIV (FFXIV) sous **Windows et Linux**, prenant en charge les clients **chinois, chinois traditionnel et global**. Windows lance le jeu nativement ; Linux utilise une installation de Proton.
 
@@ -70,7 +70,7 @@ Téléchargez l’AppImage depuis les [publications](https://github.com/Imperato
 
 ### ZIP Windows
 
-Extrayez intégralement `FFXIVSuperLauncher-2.2.1-win-x64.zip`. Placez le dossier `FFXIV Super Launcher` dans un emplacement accessible en écriture et lancez `FFXIVSuperLauncher.exe`. Ne l’exécutez pas depuis le ZIP et ne déplacez pas l’EXE seul. .NET et Electron sont inclus.
+Extrayez intégralement `FFXIVSuperLauncher-2.2.2-win-x64.zip`. Placez le dossier `FFXIV Super Launcher` dans un emplacement accessible en écriture et lancez `FFXIVSuperLauncher.exe`. Ne l’exécutez pas depuis le ZIP et ne déplacez pas l’EXE seul. .NET et Electron sont inclus.
 
 Le lanceur actualise ses scripts de lancement fixes et son raccourci de bureau, icône comprise. Après déplacement ou renommage, exécutez directement l’EXE une fois pour actualiser son chemin. Aucune entrée du menu Démarrer n’est enregistrée. L’assistant Windows ignore les chemins Steam/Proton. L’authentification Steam nécessite un client Steam actif, mais pas la saisie de son dossier d’installation.
 

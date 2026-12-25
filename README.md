@@ -19,9 +19,9 @@
 
 # FFXIV Super Launcher
 
-## Version 2.2.1
+## Version 2.2.2
 
-Adds German and French interface languages and removes China cross-data-center travel, its plugin communication, and the China data-center selector. See the [release notes](docs/releases/2.2.1.en.md). Windows x64 and Linux x86_64 are released together.
+Fixed a launch failure after signing in to the Chinese version. Dalamud now uses .NET 10.0.1 without querying the retired version endpoint. [release notes](docs/releases/2.2.2.en.md). Windows x64 and Linux x86_64 are released together.
 
 A community launcher for FINAL FANTASY XIV (FFXIV) on **Windows and Linux**, supporting the **China, Traditional Chinese, and Global** clients. Windows launches the game natively; Linux uses an installed Proton.
 
@@ -75,7 +75,7 @@ Download the Linux AppImage from [Releases](https://github.com/ImperatorVienna/F
 
 ### Windows ZIP
 
-Download and fully extract `FFXIVSuperLauncher-2.2.1-win-x64.zip`. Keep the `FFXIV Super Launcher` folder in a writable location and run `FFXIVSuperLauncher.exe`. Do not run it from inside the ZIP or move the EXE without the other files. .NET and Electron are included.
+Download and fully extract `FFXIVSuperLauncher-2.2.2-win-x64.zip`. Keep the `FFXIV Super Launcher` folder in a writable location and run `FFXIVSuperLauncher.exe`. Do not run it from inside the ZIP or move the EXE without the other files. .NET and Electron are included.
 
 The launcher refreshes its fixed launch scripts and desktop shortcut, including the icon. After moving or renaming the launcher, run the EXE directly once to refresh its path. No Start-menu registration is performed. Windows initial setup skips Steam / Proton discovery. Steam authentication still requires the Steam client to be running; a Steam installation path is not required for that authentication.
 

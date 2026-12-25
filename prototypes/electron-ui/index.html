@@ -20,9 +20,16 @@
   <script defer src="log-view.js"></script>
   <script defer src="connection.js"></script>
   <script defer src="server-status.js"></script>
+  <script defer src="frame.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
+  <div id="window-frame" hidden>
+    <div class="frame-grip"></div>
+    <button data-frame="minimize" title="最小化" aria-label="最小化"></button>
+    <button data-frame="toggle" title="最大化" aria-label="最大化"></button>
+    <button data-frame="close" title="关闭" aria-label="关闭"></button>
+  </div>
   <header class="topbar">
     <div class="brand" role="img" aria-label="FFXIV Super Launcher">
       <img class="brand-icon" src="../../src/XIVLauncher.Linux/Resources/icon.png" alt="">

@@ -1,5 +1,9 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('windowFrame', {
+  control: action=>ipcRenderer.invoke('frame:control',action),
+  observe: callback=>{ipcRenderer.on('frame:state',(_,state)=>callback(state));}
+});
 // Named local operations only. Saved secrets are read only on an explicit credential-editor request.
 contextBridge.exposeInMainWorld('launcherBridge', Object.freeze({
   showSteamKeyboard: value => ipcRenderer.invoke('launcher:steam-keyboard',value),

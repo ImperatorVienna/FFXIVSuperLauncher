@@ -3,9 +3,10 @@ namespace XIVLauncher.Linux.Frontend;
 // Owns update cancellation: a skip result is returned only after all writes stop.
 internal static class UpdateWait
 {
+    internal enum Reason { Slow, Timeout, NetworkFailure }
     internal sealed record Result<T>(T? Value, string? Choice);
     internal static async Task<Result<T>> RunAsync<T>(Func<CancellationToken, Task<T>> run,
-        Func<bool, CancellationToken, Task<string>> choose, Action<string> log,
+        Func<Reason, CancellationToken, Task<string>> choose, Action<string> log,
         CancellationToken token, TimeSpan? interval = null)
     {
         while (true)
@@ -21,7 +22,7 @@ internal static class UpdateWait
                     if (await Task.WhenAny(work, delay) == work) { timer.Cancel(); break; }
                     token.ThrowIfCancellationRequested();
                     using var prompt = CancellationTokenSource.CreateLinkedTokenSource(token);
-                    var decision = choose(false, prompt.Token);
+                    var decision = choose(Reason.Slow, prompt.Token);
                     if (await Task.WhenAny(work, decision) == work)
                     {
                         prompt.Cancel();
@@ -38,10 +39,11 @@ internal static class UpdateWait
                 }
                 return new(await work, null);
             }
-            catch (Exception ex) when (LocalDalamud.IsTimeout(ex, token))
+            catch (Exception ex) when (!token.IsCancellationRequested && (ex is HttpRequestException || LocalDalamud.IsTimeout(ex, token)))
             {
-                log("Dalamud update timed out: " + ex.GetType().Name + ".");
-                var choice = await choose(true, token);
+                var reason = LocalDalamud.IsTimeout(ex, token) ? Reason.Timeout : Reason.NetworkFailure;
+                log($"Dalamud update {reason}: {ex.GetType().Name}, { (ex as HttpRequestException)?.HttpRequestError } { (ex as HttpRequestException)?.StatusCode }.");
+                var choice = await choose(reason, token);
                 log("Dalamud update decision: " + choice + ".");
                 if (choice != "retry") return new(default, choice);
             }

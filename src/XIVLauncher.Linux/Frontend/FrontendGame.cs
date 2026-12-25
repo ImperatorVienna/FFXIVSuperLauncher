@@ -69,11 +69,14 @@ internal static class FrontendGame
         {
             var result = await UpdateWait.RunAsync<RegionDalamudFiles?>(
                 ct => new RegionDalamudUpdates().UpdateAsync(settings, operation.Status, ct),
-                async (timedOut, ct) =>
+                async (reason, ct) =>
                 {
-                    var message = timedOut
-                        ? "Dalamud 更新连接超时。是否跳过本次更新？使用本地版本不能保证与当前游戏兼容。"
-                        : "Dalamud 更新等待时间较长。可以继续等待，或跳过本次更新。";
+                    var message = reason switch
+                    {
+                        UpdateWait.Reason.NetworkFailure => "Dalamud 更新请求失败。是否跳过本次更新？使用本地版本不能保证与当前游戏兼容。",
+                        UpdateWait.Reason.Timeout => "Dalamud 更新连接超时。是否跳过本次更新？使用本地版本不能保证与当前游戏兼容。",
+                        _ => "Dalamud 更新等待时间较长。可以继续等待，或跳过本次更新。"
+                    };
                     var available = false;
                     try { _ = await Task.Run(() => LocalDalamud.Find(settings, ct), ct); available = true; }
                     catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or FormatException)
@@ -81,7 +84,7 @@ internal static class FrontendGame
                         message += "\n" + LocalDalamud.UnavailableReason(ex);
                         Log("Local Dalamud unavailable: " + Localization.Catalog("en").GetValueOrDefault(LocalDalamud.UnavailableReason(ex), "Local integrity check failed."));
                     }
-                    Log(timedOut ? "Showing Dalamud timeout choices." : "Showing Dalamud slow-update choices.");
+                    Log($"Showing Dalamud update choices ({reason}).");
                     return await operation.AskAsync("dalamud-timeout", message, allowLocal:available,
                         timeout:Timeout.InfiniteTimeSpan, token:ct);
                 }, Log, token);

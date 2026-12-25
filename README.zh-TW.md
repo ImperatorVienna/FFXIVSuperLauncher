@@ -19,9 +19,9 @@
 
 # FFXIV Super Launcher
 
-## 2.2.1 版本
+## 2.2.2 版本
 
-新增德語、法語介面，移除中國版跨大區功能、相關外掛通訊及大區選擇入口。詳見[更新公告](docs/releases/2.2.1.zh-TW.md)。Windows x64 與 Linux x86_64 同步發行。
+修正中國版登入成功後無法啟動遊戲的問題。Dalamud 現使用 .NET 10.0.1，不再存取已失效的執行階段版本查詢介面。 [更新公告](docs/releases/2.2.2.zh-TW.md)。Windows x64 與 Linux x86_64 同步發行。
 
 適用於 **Windows 與 Linux** 的社群版 FINAL FANTASY XIV（FFXIV）啟動器，支援**中國版、繁體中文版及國際版**用戶端。Windows 原生啟動遊戲，Linux 呼叫已安裝的 Proton。
 
@@ -75,7 +75,7 @@
 
 ### Windows ZIP
 
-下載並完整解壓縮 `FFXIVSuperLauncher-2.2.1-win-x64.zip`，將 `FFXIV Super Launcher` 資料夾放在可寫入的位置，執行 `FFXIVSuperLauncher.exe`。請勿直接在壓縮檔內執行，也不要只移動 EXE。執行套件已內附 .NET 與 Electron。
+下載並完整解壓縮 `FFXIVSuperLauncher-2.2.2-win-x64.zip`，將 `FFXIV Super Launcher` 資料夾放在可寫入的位置，執行 `FFXIVSuperLauncher.exe`。請勿直接在壓縮檔內執行，也不要只移動 EXE。執行套件已內附 .NET 與 Electron。
 
 啟動器會更新固定啟動指令碼及附有圖示的桌面捷徑。移動或重新命名後，直接執行 EXE 一次即可更新路徑；不會註冊開始功能表。Windows 初次設定略過 Steam / Proton 路徑探索。Steam 帳號驗證仍需執行 Steam，但驗證本身不需要填寫 Steam 安裝路徑。
 
