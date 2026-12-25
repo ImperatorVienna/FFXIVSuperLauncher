@@ -1,0 +1,10 @@
+{
+  "version": "2.2.2",
+  "sourceCommit": "573fd6542fd9a6c23a39aa0a83dfccce27881c33",
+  "linuxTestsPassed": 603,
+  "windowsTargetTestsPassed": 114,
+  "nodeTestsPassed": 94,
+  "nodeTestsSkipped": 2,
+  "linux": "CN game process and injection reported, game process observed over 60 seconds. Electron maximize and restore verified separately.",
+  "windows": "Cross-built on Linux, ZIP inventory verified. No native Windows run."
+}
